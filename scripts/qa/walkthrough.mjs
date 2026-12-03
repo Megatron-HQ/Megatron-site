@@ -57,6 +57,13 @@ export async function verifyWalkthrough(page) {
   )
 
   const skillBack = app.getByRole('button', { name: 'Back to skills' })
+  await app
+    .getByRole('button', { name: 'Pin sidebar', exact: true })
+    .first()
+    .waitFor({ timeout: 4000 })
+  await app
+    .getByRole('button', { name: 'Collapse sidebar', exact: true })
+    .waitFor()
   await skillBack.waitFor({ timeout: 10000 })
   const backButton = await skillBack.boundingBox()
   await page.mouse.click(

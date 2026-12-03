@@ -13,6 +13,19 @@ import {
 } from './fixtures.ts'
 import { isWithinProjectPath } from '../../vendor/megatron/src/shared/project-path.ts'
 
+test('the sidebar preference stays within the sample until reset', async () => {
+  const { api, reset } = await createDemo()
+  assert.equal(api.getInitialSidebarCollapsed(), false)
+
+  await api.setSidebarCollapsed(true)
+  await api.setLastSection('usage')
+  assert.equal(api.getInitialSidebarCollapsed(), true)
+  assert.equal((await createDemo()).api.getInitialSidebarCollapsed(), false)
+
+  reset()
+  assert.equal(api.getInitialSidebarCollapsed(), false)
+})
+
 test('context baseline is independent of session usage and separates deferred and reserved space', async () => {
   const { api } = await createDemo({ scenario: 'usage-empty' })
   assert.equal(typeof api.getContextBaseline, 'function')
@@ -822,15 +835,10 @@ test('What’s New replays the shipped release without opening over the sample b
   const { api } = await createDemo()
   assert.equal(typeof api.getInitialWhatsNew, 'function')
   assert.deepEqual(api.getInitialWhatsNew().unseen, [])
-  assert.equal(api.getInitialWhatsNew().latest?.version, '0.5.0')
+  assert.equal(api.getInitialWhatsNew().latest?.version, '0.6.1')
   assert.deepEqual(
     api.getInitialWhatsNew().latest?.highlights.map(({ action }) => action),
-    [
-      { kind: 'section', section: 'skills' },
-      { kind: 'section', section: 'mcp' },
-      { kind: 'section', section: 'mcp' },
-      { kind: 'section', section: 'mcp' }
-    ]
+    [{ kind: 'section', section: 'skills', anchor: 'sidebar-toggle' }]
   )
 })
 

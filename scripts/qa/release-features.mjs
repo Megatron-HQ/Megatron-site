@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { openSettings, preparePreview, selectPanel } from './preview.mjs'
+import { openWhatsNew } from './preview-v030.mjs'
 
 // Megatron 0.2.0 additions exercised through the embedded renderer: Settings
 // updates and welcome replay, stale-skill markers, plugin contents, folder
@@ -41,7 +42,7 @@ async function verifyUpdatesAndWelcome(app, page, directory) {
   await settings.screenshot({ path: join(directory, 'settings-updates.png') })
 
   await settings.getByRole('tab', { name: 'About', exact: true }).press('Enter')
-  await settings.getByText('v0.5.1', { exact: true }).waitFor()
+  await settings.getByText('v0.6.1', { exact: true }).waitFor()
   await activate(
     settings.getByRole('button', { name: 'Show welcome', exact: true })
   )
@@ -65,6 +66,28 @@ async function verifyUpdatesAndWelcome(app, page, directory) {
     welcome.getByRole('button', { name: /^(Open Megatron|Skip for now)$/ })
   )
   await welcome.waitFor({ state: 'hidden' })
+}
+
+export async function verifySidebarWhatsNew(app) {
+  await app
+    .getByRole('button', { name: 'Collapse sidebar', exact: true })
+    .click()
+  const news = await openWhatsNew(app)
+  await news.getByText('Collapse the sidebar', { exact: true }).waitFor()
+  await news
+    .getByRole('button', { name: 'Show me', exact: true })
+    .press('Enter')
+  const toggle = app.locator('[data-whats-new="sidebar-toggle"]')
+  await toggle
+    .and(app.getByRole('button', { name: 'Pin sidebar', exact: true }))
+    .waitFor()
+  const ring = app.locator('[data-whats-new-ring="sidebar-toggle"]')
+  await ring.waitFor()
+  await ring.waitFor({ state: 'hidden' })
+  await toggle.waitFor({ state: 'hidden' })
+  await app
+    .getByRole('button', { name: 'Pin sidebar', exact: true })
+    .press('Enter')
 }
 
 async function verifyStaleSkills(app) {

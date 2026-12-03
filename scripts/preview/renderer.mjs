@@ -31,6 +31,11 @@ const PATCHES = [
       'Subscribe to validated preview navigation without replacing app state or screens.'
   },
   {
+    path: 'src/renderer/src/lib/use-sidebar-collapse.ts',
+    description:
+      'Retry sidebar toggle focus after the browser reveals the pinned panel with reduced motion.'
+  },
+  {
     path: 'src/renderer/src/views/SkillInventory.tsx',
     description:
       'An inactive embedded frame must not autofocus and scroll the landing page on load.'
@@ -95,6 +100,8 @@ const INVENTORY_FOCUS_SEAM =
   '    if (containerRef.current?.contains(document.activeElement)) return'
 const INACTIVE_FRAME_GUARD =
   '    if (window.parent !== window && !document.hasFocus()) return'
+const SIDEBAR_TOGGLE_FOCUS =
+  '    ;(collapsed ? railToggleRef : brandToggleRef).current?.focus()'
 
 export function applyBrowserPatch(path, contents) {
   if (!PATCHES.some((patch) => patch.path === path)) return contents
@@ -122,6 +129,19 @@ export function applyBrowserPatch(path, contents) {
     replace(
       '  const nextToastId = useRef(0)',
       "  const nextToastId = useRef(0)\n  usePreviewNavigation(setSection, setUsagePanel, {\n    selectSkillSource: handleFilterChange,\n    selectPluginScope: handlePluginFilterChange,\n    selectMcpInventory: () => handleMcpFilterChange({ kind: 'all' }),\n    selectMcpServer: openMcpDetailFromUsage\n  })"
+    )
+  } else if (path.endsWith('/use-sidebar-collapse.ts')) {
+    replace(
+      SIDEBAR_TOGGLE_FOCUS,
+      `    const target = (collapsed ? railToggleRef : brandToggleRef).current
+    if (!target) return
+    target.focus()
+    if (document.activeElement === target) return
+    // With reduced motion, the panel can still be hidden until Motion's next frame.
+    const frame = window.requestAnimationFrame(() => {
+      if (document.activeElement === document.body) target.focus()
+    })
+    return () => window.cancelAnimationFrame(frame)`
     )
   } else
     // The guard sits after the active-element check so a pending Back focus

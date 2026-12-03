@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { waitForFocus } from './interactions.mjs'
-import { openWhatsNew } from './preview-v030.mjs'
 import { selectPanel } from './preview.mjs'
 import { openAnalyticsView } from './analytics-deck.mjs'
 
@@ -86,32 +85,8 @@ export async function verifyMcpInventory(page, app) {
     .getByRole('heading', { name: 'workspace-docs', exact: true })
     .waitFor()
   await tab.and(page.locator('[aria-selected="true"]')).waitFor()
-}
-
-export async function verifyMcpWhatsNew(app) {
-  const highlights = [
-    "Uses outlive Claude Code's cleanup",
-    "Spot MCP servers that can't start",
-    'Add MCP servers in Megatron',
-    'Sign in to MCP servers'
-  ]
-  for (const [index, title] of highlights.entries()) {
-    const news = await openWhatsNew(app)
-    for (let step = 0; step < index; step++)
-      await news
-        .getByRole('button', { name: 'Next', exact: true })
-        .press('Enter')
-    await news.getByText(title, { exact: true }).waitFor()
-    await news
-      .getByRole('button', { name: 'Show me', exact: true })
-      .press('Enter')
-    await news.waitFor({ state: 'hidden' })
-    if (index === 0)
-      await app
-        .getByRole('button', { name: 'All Skills', exact: true })
-        .waitFor()
-    else await mcpServerRow(app).waitFor()
-  }
+  await app.getByRole('button', { name: 'Back to MCP servers' }).press('Enter')
+  await mcpServerRow(app).waitFor()
 }
 
 export async function openMcpCheckDialog(app) {

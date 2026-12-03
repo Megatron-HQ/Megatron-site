@@ -44,11 +44,11 @@ test('a renderer snapshot detects changed and unexpected files without a sibling
   )
 })
 
-test('the imported renderer includes the SVG AppBrand loads', async () => {
+test('the imported renderer includes the original Megatron SVG', async () => {
   const { verifySnapshot } = await tooling()
   const manifest = await verifySnapshot()
   const asset = 'build/icon-source/icon.svg'
-  assert.ok(manifest.files[asset], 'The snapshot is missing the AppBrand SVG.')
+  assert.ok(manifest.files[asset], 'The snapshot is missing the app icon SVG.')
   assert.equal(manifest.files[asset], manifest.upstreamHashes[asset])
 })
 

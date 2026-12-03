@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { waitForFocus } from './interactions.mjs'
+import { mcpServerRow } from './preview-mcp.mjs'
 import {
   dismissWithEscape,
   openSettings,
@@ -26,7 +27,11 @@ export async function openWhatsNew(app) {
 
 export async function verifyHistoricalWhatsNew(page, baseUrl) {
   const url = new URL(baseUrl)
-  for (const [release, index, destination] of [
+  for (const [release, index, destination, title] of [
+    ['0.5.0', 0, 'skills', "Uses outlive Claude Code's cleanup"],
+    ['0.5.0', 1, 'mcp', "Spot MCP servers that can't start"],
+    ['0.5.0', 2, 'mcp', 'Add MCP servers in Megatron'],
+    ['0.5.0', 3, 'mcp', 'Sign in to MCP servers'],
     ['0.4.1', 0, 'settings'],
     ['0.4.1', 1, 'plugins'],
     ['0.4.0', 1, 'usage'],
@@ -40,11 +45,18 @@ export async function verifyHistoricalWhatsNew(page, baseUrl) {
       await news
         .getByRole('button', { name: 'Next', exact: true })
         .press('Enter')
+    if (title) await news.getByText(title, { exact: true }).waitFor()
     await news
       .getByRole('button', { name: 'Show me', exact: true })
       .press('Enter')
     await news.waitFor({ state: 'hidden' })
-    if (destination === 'settings') {
+    if (destination === 'skills') {
+      await app
+        .getByRole('button', { name: 'All Skills', exact: true })
+        .waitFor()
+    } else if (destination === 'mcp') {
+      await mcpServerRow(app).waitFor()
+    } else if (destination === 'settings') {
       await app.getByRole('list', { name: 'Claude Code folders' }).waitFor()
     } else if (destination === 'plugins') {
       await app

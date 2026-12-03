@@ -185,6 +185,32 @@ const scenes = [
   ['settings-updates', (page) => openSettings(page, 'Updates')],
   ['settings-about', (page) => openSettings(page, 'About')],
   ['whats-new', openWhatsNew],
+  [
+    'sidebar-collapsed',
+    async (page) => {
+      await page
+        .getByRole('button', { name: 'Collapse sidebar' })
+        .press('Enter')
+      await page.getByRole('button', { name: 'Pin sidebar' }).waitFor()
+    }
+  ],
+  [
+    'sidebar-plugins-peek',
+    async (page) => {
+      await page.mouse.move(500, 300)
+      await page
+        .getByRole('button', { name: 'Collapse sidebar' })
+        .press('Enter')
+      await page
+        .getByRole('navigation', { name: 'Main navigation' })
+        .getByRole('button', { name: 'Plugins', exact: true })
+        .hover()
+      await page
+        .getByRole('button', { name: 'All Plugins', exact: true })
+        .waitFor()
+    },
+    { keepPointer: true }
+  ],
   ['mcp-inventory', openMcpInventory],
   ['mcp-detail', openMcpServer],
   ['mcp-add', openMcpAddDialog],
@@ -547,7 +573,7 @@ try {
       size
     )
     await sitePage.setViewportSize(size)
-    for (const [name, activate] of scenes) {
+    for (const [name, activate, { keepPointer = false } = {}] of scenes) {
       await nativePage.goto(address(referenceServer))
       await sitePage.goto(
         `${address(siteServer)}preview/index.html?clock=2026-10-09T12%3A00%3A00.000Z`
@@ -562,7 +588,7 @@ try {
         await page.addStyleTag({
           content: 'input, textarea { caret-color: transparent !important; }'
         })
-        await page.mouse.move(0, 0)
+        if (!keepPointer) await page.mouse.move(0, 0)
         await page.waitForTimeout(250)
         // 0.2.0 fades screens and data in. The hidden Electron window can stall
         // its animation timeline, so finite animations are finished on both

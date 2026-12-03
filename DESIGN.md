@@ -367,7 +367,9 @@ The Graphite Stage frame holds the app renderer with a 9px radius and 23px paddi
 
 The MCP feature link uses the existing scope-pill styling and opens the full inventory. The analytics deck places MCP servers before Resident tax. Its 30-day call figure and chart come from the same sample data as the opened view.
 
-The guided walkthrough opens and closes the MCP Add dialog before showing server details. Its cursor and click feedback use the same motion and reduced-motion behavior as the other stops.
+Inside the iframe, the desktop renderer uses a 56px rail and a 220px sidebar. The sidebar starts pinned. Collapsing it gives the content sheet more width. Hover the rail's section icons to peek at their sidebars and push the sheet aside. Pin from the rail logo or the visible sidebar. The outer website tabs continue to follow the active section.
+
+The guided walkthrough shows the sidebar collapse and pin controls and opens and closes the MCP Add dialog before showing server details. Its cursor and click feedback use the same motion and reduced-motion behavior as the other stops.
 
 ### Signal Eyebrow
 

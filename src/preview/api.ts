@@ -235,6 +235,7 @@ export function createDemoApi(options: DemoOptions = {}) {
   let unseen = unseenReleases
   let whatsNewDots: WhatsNewAnchorId[] = []
   let section = options.initialSection ?? 'skills'
+  let sidebarCollapsed = false
   let theme = options.initialTheme ?? 'light'
   let pendingAction = false
   let mcpCheckConfirmed = false
@@ -1324,6 +1325,10 @@ export function createDemoApi(options: DemoOptions = {}) {
         'This browser preview has no local data folder. The desktop app stores its index on your machine.'
       )
     },
+    getInitialSidebarCollapsed: () => sidebarCollapsed,
+    async setSidebarCollapsed(collapsed) {
+      sidebarCollapsed = collapsed
+    },
     getVersion: () => PREVIEW_APP_VERSION,
     getHomePath: () => folders.home,
     // An embedded welcome would cover the landing page; Settings → Show
@@ -1494,6 +1499,7 @@ export function createDemoApi(options: DemoOptions = {}) {
       discoveryPending = false
       refreshPlugins()
       section = options.initialSection ?? 'skills'
+      sidebarCollapsed = false
       theme = options.initialTheme ?? 'light'
       updateState = { ...INITIAL_UPDATE_STATE }
       activeFolderId = folders.defaultId

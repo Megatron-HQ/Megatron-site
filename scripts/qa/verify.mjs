@@ -3,7 +3,8 @@ import {
   preparePreview,
   previewFrame,
   selectPanel,
-  verifyPreview
+  verifyPreview,
+  verifySidebar
 } from './preview.mjs'
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -16,15 +17,17 @@ import {
   verifyFolderAccessAndWelcome,
   verifyPreviewSettings
 } from './preview-settings.mjs'
-import { verifyReleaseFeatures } from './release-features.mjs'
+import {
+  verifyReleaseFeatures,
+  verifySidebarWhatsNew
+} from './release-features.mjs'
 import { verifyHistoricalWhatsNew, verifyMegatron030 } from './preview-v030.mjs'
 import {
   verifyMcpInventory,
   verifyMcpAddAndSignIn,
   verifyMcpLayout,
   verifyMcpManagement,
-  verifyMcpUsage,
-  verifyMcpWhatsNew
+  verifyMcpUsage
 } from './preview-mcp.mjs'
 import { verifyFeatureLinks } from './feature-links.mjs'
 import {
@@ -39,7 +42,7 @@ import {
 
 const baseUrl = process.env.MEGATRON_TEST_URL || 'http://127.0.0.1:5173/'
 const windowsInstallerUrl =
-  'https://github.com/Megatron-HQ/Megatron/releases/download/v0.5.1/megatron-0.5.1-setup.exe'
+  'https://github.com/Megatron-HQ/Megatron/releases/download/v0.6.1/megatron-0.6.1-setup.exe'
 const directory = join(resolve(import.meta.dirname, '../..'), '.qa')
 await mkdir(directory, { recursive: true })
 const browser = await launchBrowser()
@@ -103,19 +106,20 @@ try {
   await verifyFolderAccessAndWelcome(page, baseUrl)
   await checkOverflow(page, 1440)
   await verifyReleaseFeatures(page, baseUrl, join(directory, 'release'))
+  await page.goto(baseUrl)
+  await verifySidebarWhatsNew(await preparePreview(page))
   await verifyMegatron030(page, baseUrl)
   await verifyHistoricalWhatsNew(page, baseUrl)
   await checkOverflow(page, 1440)
   await page.goto(baseUrl)
   const mcpApp = await preparePreview(page)
   await verifyMcpInventory(page, mcpApp)
-  await verifyMcpWhatsNew(mcpApp)
   await verifyMcpManagement(mcpApp)
   await verifyMcpUsage(page, mcpApp)
   await page.goto(baseUrl)
   await verifyMcpAddAndSignIn(await preparePreview(page))
   results.push(
-    'Megatron 0.5.1: MCP inventory, keyboard focus, folder access, four-area welcome, and current and historical What’s New destinations passed.'
+    'Megatron 0.6.1 About and sidebar spotlight passed, along with the historical MCP highlights, inventory, folder access, and four-area welcome.'
   )
   results.push(
     'Megatron 0.3.0: daily and hourly token details, keyboard focus, Claude Code Folder switching and recovery, linked skills and scan warnings passed.'
@@ -161,7 +165,7 @@ try {
   assert.ok(await windowsPanel.isVisible())
   assert.equal(
     await page.locator('.release-status strong').textContent(),
-    'Megatron 0.5.1'
+    'Megatron 0.6.1'
   )
   assert.equal(
     await windowsPanel
@@ -229,6 +233,7 @@ try {
     await page.goto(baseUrl)
     await verifyFaq(page, directory)
     const frame = await preparePreview(page)
+    await verifySidebar(page, frame)
     await verifyFeatureLinks(page)
     await verifyAnalyticsDeck(page)
     await checkOverflow(page, width)
@@ -318,6 +323,13 @@ try {
   }
   results.push(
     'All eight Usage views and the analytics card stack at 375/768/1024/1440px passed, including responsive layouts, full-screen opening and scaled app navigation.'
+  )
+  const macPreview = new URL(baseUrl)
+  macPreview.searchParams.set('platform', 'darwin')
+  await page.goto(macPreview.href)
+  await verifySidebar(page, await preparePreview(page), 'Meta+b')
+  results.push(
+    'Sidebar collapse, focus, section peek, Escape, selection, expansion and reset passed at all four widths. The macOS sample also accepted Command+B.'
   )
 
   const motionPage = await context.newPage()

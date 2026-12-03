@@ -1,4 +1,19 @@
 {
+  "0.6.1": {
+    "title": "Collapsible sidebar",
+    "highlights": [
+      {
+        "title": "Collapse the sidebar",
+        "body": "Hide the sidebar beside Megatron, or press Ctrl+B (⌘B on a Mac). Hover a section on the rail to open its sidebar; pin it back from the same button.",
+        "preview": "sidebar-collapse",
+        "action": {
+          "kind": "section",
+          "section": "skills",
+          "anchor": "sidebar-toggle"
+        }
+      }
+    ]
+  },
   "0.5.0": {
     "title": "Manage MCP servers",
     "highlights": [

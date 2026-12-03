@@ -186,16 +186,7 @@ export async function verifyPreview(page) {
   await page.reload({ waitUntil: 'commit' })
   const app = await preparePreview(page)
   await expectRowCount(app.locator('tbody tr'), 20)
-  const geometry = await app.locator('body').evaluate(() => {
-    const rail = document.querySelector('button[aria-label="Skills"]')
-      .parentElement.parentElement
-    const sidebar = rail.nextElementSibling
-    return {
-      rail: rail.getBoundingClientRect().width,
-      sidebar: sidebar.getBoundingClientRect().width
-    }
-  })
-  assert.deepEqual(geometry, { rail: 48, sidebar: 220 })
+  assert.equal(await sheetLeft(app), 56 + 220)
   await app.getByRole('button', { name: 'Tokens', exact: true }).click()
   await app.locator('tbody tr').first().focus()
   await page.keyboard.press('ArrowDown')
@@ -358,6 +349,92 @@ export async function verifyPreview(page) {
   await waitForFocus(
     page.getByRole('button', { name: 'Expand preview', exact: true })
   )
+}
+
+function sheetLeft(app) {
+  return app
+    .locator('main')
+    .evaluate((sheet) => sheet.getBoundingClientRect().left)
+}
+
+export async function verifySidebar(page, app, shortcut = 'Control+b') {
+  const rail = app.getByRole('navigation', { name: 'Main navigation' })
+  const skills = rail.getByRole('button', { name: 'Skills', exact: true })
+  const plugins = rail.getByRole('button', { name: 'Plugins', exact: true })
+  const usage = rail.getByRole('button', { name: 'Usage', exact: true })
+  const collapse = app.getByRole('button', {
+    name: 'Collapse sidebar',
+    exact: true
+  })
+  const pin = app
+    .getByRole('button', { name: 'Pin sidebar', exact: true })
+    .first()
+  const allSkills = app.getByRole('button', { name: 'All Skills', exact: true })
+  const allPlugins = app.getByRole('button', {
+    name: 'All Plugins',
+    exact: true
+  })
+  const usagePanels = app.getByRole('navigation', { name: 'Usage panels' })
+  await skills.click()
+  await collapse.waitFor({ timeout: 4000 })
+  assert.equal(await sheetLeft(app), 56 + 220)
+  if (shortcut === 'Meta+b') {
+    await collapse.press(shortcut)
+    await waitForFocus(pin)
+    await pin.press(shortcut)
+    await waitForFocus(collapse)
+    return
+  }
+
+  await collapse.press(shortcut)
+  await waitForFocus(pin)
+  assert.equal(await sheetLeft(app), 56)
+  await pin.press(shortcut)
+  await waitForFocus(collapse)
+  assert.equal(await sheetLeft(app), 56 + 220)
+  await collapse.press(shortcut)
+  await waitForFocus(pin)
+  assert.equal(await allSkills.count(), 0, 'Collapsed filters are inert.')
+  await plugins.focus()
+  assert.equal(
+    await allPlugins.count(),
+    0,
+    'Keyboard focus keeps the sidebar collapsed.'
+  )
+
+  // Collapsing with the pointer in the rail requires leaving it before a peek.
+  await page.mouse.move(0, 0)
+  await plugins.hover()
+  await allPlugins.waitFor()
+  assert.equal(
+    await sheetLeft(app),
+    56 + 220,
+    'A peek makes room for the sidebar.'
+  )
+  assert.equal(await skills.getAttribute('aria-current'), 'page')
+  await usage.hover()
+  const cost = usagePanels.getByRole('button', { name: 'Cost', exact: true })
+  await cost.waitFor()
+  assert.equal(await skills.getAttribute('aria-current'), 'page')
+  await cost.press('Escape')
+  await usagePanels.waitFor({ state: 'hidden' })
+  await waitForFocus(pin)
+  assert.equal(await sheetLeft(app), 56)
+
+  await page.mouse.move(0, 0)
+  await usage.hover()
+  await cost.click()
+  await app.locator('header').getByText('Cost', { exact: true }).waitFor()
+  assert.equal(await usage.getAttribute('aria-current'), 'page')
+  await page
+    .getByRole('button', { name: 'Expand preview', exact: true })
+    .click()
+  await pin.waitFor()
+  await page.getByRole('button', { name: 'Close preview', exact: true }).click()
+  await pin.waitFor()
+  await page.getByRole('button', { name: 'Reset sample', exact: true }).click()
+  await collapse.waitFor()
+  await allSkills.waitFor()
 }
 
 export async function verifyUsageHistory(page, app) {

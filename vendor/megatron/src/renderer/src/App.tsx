@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { usePreviewNavigation } from '@preview/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AppRail } from '@/components/AppRail'
+import { SidebarFrame } from '@/components/SidebarFrame'
 import { CommandPalette } from '@/components/CommandPalette'
 import { OnboardingDialog } from '@/components/onboarding/OnboardingDialog'
 import { PluginActionToasts, type PluginActionToast } from '@/components/PluginActionToasts'
@@ -25,7 +25,11 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { SpotlightRing } from '@/components/whats-new/SpotlightRing'
 import { WhatsNewCard } from '@/components/whats-new/WhatsNewCard'
 import { useWhatsNew } from '@/lib/use-whats-new'
-import { WHATS_NEW_ANCHOR_PANELS, WhatsNewDotsContext } from '@/lib/whats-new'
+import {
+  WHATS_NEW_ANCHOR_PANELS,
+  WHATS_NEW_SIDEBAR_ANCHORS,
+  WhatsNewDotsContext
+} from '@/lib/whats-new'
 import type { WhatsNewAction } from '../../shared/whats-new'
 import { TREE_WIDTH_DEFAULT } from '@/lib/file-tree'
 import {
@@ -730,11 +734,21 @@ function App(): React.JSX.Element {
     )
   }
 
-  const sidebar =
-    section === 'skills' ? (
+  // A collapsed rail previews another section's sidebar on hover; a pick there (a filter or a Usage
+  // panel) is a choice of that section, so it switches the page first. Snaps and tree expansion
+  // are bookkeeping, not picks, and never switch.
+  function pickIn<T>(target: AppSection, apply: (value: T) => void): (value: T) => void {
+    return (value) => {
+      if (target !== section) handleSectionChange(target)
+      apply(value)
+    }
+  }
+
+  const renderSidebar = (target: AppSection): React.ReactNode =>
+    target === 'skills' ? (
       <Sidebar
         filter={filter}
-        onFilterChange={handleFilterChange}
+        onFilterChange={pickIn(target, handleFilterChange)}
         onFilterSnap={setFilter}
         contextBudget={contextBudget}
         onSelectSkill={openDetailFromAnywhere}
@@ -745,7 +759,7 @@ function App(): React.JSX.Element {
         expandedProjects={skillExpandedProjects}
         setExpandedProjects={setSkillExpandedProjects}
       />
-    ) : section === 'plugins' ? (
+    ) : target === 'plugins' ? (
       <PluginSidebar
         plugins={plugins}
         folders={folders}
@@ -754,10 +768,10 @@ function App(): React.JSX.Element {
         expandedProjects={pluginExpandedProjects}
         setExpandedProjects={setPluginExpandedProjects}
         filter={pluginFilter}
-        onFilterChange={handlePluginFilterChange}
+        onFilterChange={pickIn(target, handlePluginFilterChange)}
         onFilterSnap={setPluginFilter}
       />
-    ) : section === 'mcp' ? (
+    ) : target === 'mcp' ? (
       <McpSidebar
         servers={mcpServers}
         folders={folders}
@@ -766,11 +780,11 @@ function App(): React.JSX.Element {
         expandedProjects={mcpExpandedProjects}
         setExpandedProjects={setMcpExpandedProjects}
         filter={mcpFilter}
-        onFilterChange={handleMcpFilterChange}
+        onFilterChange={pickIn(target, handleMcpFilterChange)}
         onFilterSnap={setMcpFilter}
       />
     ) : (
-      <UsageSidebar panel={usagePanel} onPanelChange={setUsagePanel} />
+      <UsageSidebar panel={usagePanel} onPanelChange={pickIn(target, setUsagePanel)} />
     )
 
   const content =
@@ -993,17 +1007,16 @@ function App(): React.JSX.Element {
           }
         />
         <div className="flex min-h-0 flex-1">
-          <div className="frame-surface flex shrink-0">
-            <AppRail
-              section={section}
-              onSectionChange={handleSectionChange}
-              onOpenSettings={() => openSettings(updateNotice ? 'updates' : undefined)}
-              updateNotice={updateNotice}
-            />
-            <ScreenTransition screenKey={section} section={section} depth={0} className="flex">
-              {sidebar}
-            </ScreenTransition>
-          </div>
+          <SidebarFrame
+            holdOpen={
+              whatsNew.spotlight !== null && WHATS_NEW_SIDEBAR_ANCHORS.has(whatsNew.spotlight)
+            }
+            section={section}
+            onSectionChange={handleSectionChange}
+            onOpenSettings={() => openSettings(updateNotice ? 'updates' : undefined)}
+            updateNotice={updateNotice}
+            renderSidebar={renderSidebar}
+          />
           {/* The inset is the sheet's own margin so the rail and sidebars reach the window's
               bottom edge; overflow-hidden clips the banner and scrollbars to the radius. */}
           <main className="mr-1.5 mb-1.5 flex min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-border bg-background shadow-sheet">

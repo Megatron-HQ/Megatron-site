@@ -42,7 +42,8 @@ function* walkthrough(app, reducedMotion, visual) {
     app.querySelector(
       `nav[aria-label="Main navigation"] button[aria-label="${label}"]`
     )
-  const back = (label) => app.querySelector(`button[aria-label="${label}"]`)
+  const button = (label) =>
+    app.querySelector(`button[aria-label="${label}"]:not([inert] *)`)
   const usagePanel = (label) =>
     [...app.querySelectorAll('nav[aria-label="Usage panels"] button')].find(
       (button) => button.textContent.trim() === label
@@ -143,19 +144,25 @@ function* walkthrough(app, reducedMotion, visual) {
     }
   }
 
+  const pin = button('Pin sidebar')
+  if (pin) yield* click(pin, 350)
   yield* click(rail('Skills'), 500)
-  yield* click(back('Back to skill details'), 500)
-  yield* click(back('Back to skills'), 500)
+  yield* click(button('Back to skill details'), 500)
+  yield* click(button('Back to skills'), 500)
+  if (!pin) {
+    yield* click(button('Collapse sidebar'), 850)
+    yield* click(button('Pin sidebar'), 350)
+  }
   yield* click(row('code-review'), 1450)
-  if (back('Back to skills')) yield* scrollDetails(1750)
+  if (button('Back to skills')) yield* scrollDetails(1750)
 
   yield* click(rail('Plugins'), 650)
-  yield* click(back('Back to plugins'), 500)
+  yield* click(button('Back to plugins'), 500)
   yield* click(row('frontend'), 1400)
-  if (back('Back to plugins')) yield* scrollDetails(1800, 'MCP servers')
+  if (button('Back to plugins')) yield* scrollDetails(1800, 'MCP servers')
 
   yield* click(rail('MCP servers'), 650)
-  yield* click(back('Back to MCP servers'), 500)
+  yield* click(button('Back to MCP servers'), 500)
   yield* click(app.querySelector('button[aria-label="Add server"]'), 1350)
   yield* click(
     app.querySelector(
@@ -164,7 +171,7 @@ function* walkthrough(app, reducedMotion, visual) {
     450
   )
   yield* click(row('workspace-docs'), 1450)
-  if (back('Back to MCP servers')) yield* scrollDetails(2000, 'Tools used')
+  if (button('Back to MCP servers')) yield* scrollDetails(2000, 'Tools used')
 
   yield* click(rail('Usage'), 750)
   yield* click(usagePanel('Activity'), 2050)

@@ -4,8 +4,8 @@ The website embeds Megatron's React renderer. Skills, Plugins, MCP servers, all 
 
 ## Renderer authority
 
-- The v0.5.1 snapshot pins app revision `f48cacf8d0e27523c31c48841a183fd9d081e2e7`. The manifest records the shared API, project identity, release catalog, sidebar icon, license, and renderer source hashes.
-- The integration patches scope Tailwind discovery, connect trusted host navigation, protect focus in the three inventories, and make the project identity and What's New helpers usable by Node tests.
+- The v0.6.1 snapshot pins app revision `4c412cc8cc2c5fee7b606b41a5b6c83e615793a8`. The manifest records the shared API, project identity, release catalog, rail logo, license, and renderer source hashes.
+- The integration patches scope Tailwind discovery, connect trusted host navigation, protect focus in the three inventories, restore focus when repinning with reduced motion, and make the project identity and What's New helpers usable by Node tests.
 - `src/preview/runtime.ts` installs `window.api` before any app module evaluates, as the desktop preload does. Since 0.2.0 the onboarding dialog reads `window.api.platform` at import time.
 - 0.2.0 sample behavior: the updater reports `unsupported`, so Check now stays disabled while the automatic-check switch works for the session; the first-run welcome stays closed on load and opens from Settings → Show welcome (or `?scenario=onboarding`); the sample home is `C:\Users\demo`, outside every sample project, so folder suggestions appear; stale-skill markers, plugin contents, and non-overlapping grants follow the desktop rules over sample data.
 - `npm run build` checks TypeScript and snapshot hashes before building the marketing and preview entries. Normal builds and CI require no sibling app checkout.
@@ -16,6 +16,8 @@ The website embeds Megatron's React renderer. Skills, Plugins, MCP servers, all 
 `src/product-preview-host.js` owns the external section tabs, Tokens/Activity/History/Cost navigation, loading announcements, Reset sample, and native modal expansion. It retains the same iframe and state during expansion, restores focus on close, and validates message origin and source. Escape retains the app's dialog, tooltip, effort-selection, and file/detail behavior before closing expansion.
 
 The preview retains an 860px minimum client width and scales the desktop layout at narrower website widths. The expanded view uses the same session and supports keyboard focus and Escape. The verification suite checks horizontal overflow, navigation, installation copying, FAQ controls, and reduced motion.
+
+The v0.6.1 sidebar starts pinned. The renderer handles the collapse and pin controls, shortcut, section peeks, and focus restoration. The adapter keeps the preference in sample state, so it follows the iframe into the expanded view and resets with the rest of the sample. Settings → About replays the release's sidebar highlight and briefly opens the collapsed sidebar for its spotlight.
 
 `src/preview/api.ts` provides the complete typed browser API over session-only sample state. Folder grants, native plugin commands, rescans, external app links, and data-folder reveal are simulated. No visitor filesystem, CLI, database, backend, or telemetry access is introduced. Reset cancels stale pending actions and restores the original state.
 
@@ -104,7 +106,7 @@ See the [detailed upstream review](upstream-sync-2026-11-04.md) for this run's e
 
 Local evidence lives in `.qa/app-reference/`, `.qa/results.json`, and `.visual-verify/`. Screenshot baselines are local and ignored. Reference comparison excludes operating-system window chrome and verifies the listed Windows renderer states; it is not a native macOS test. Native actions remain deliberately simulated in the browser.
 
-Current verification is recorded in the [v0.5.1 sync record](upstream-sync-2026-11-25.md#verification). The [v0.4.0 sync record](upstream-sync-2026-11-19.md#verification) records the earlier integration.
+Verification for the current and previous imports is recorded with each release. [v0.6.1](upstream-sync-2026-12-03.md#verification) · [v0.5.1](upstream-sync-2026-11-25.md#verification) · [v0.4.0](upstream-sync-2026-11-19.md#verification)
 
 ## Maintenance
 
