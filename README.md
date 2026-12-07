@@ -65,9 +65,11 @@ The production site is emitted to `dist/`. The local production preview serves a
 - `src/styles.css`: Tailwind theme, layout, responsive rules, and reduced motion.
 - `src/main.js`: navigation, installation copying, and scroll effects.
 - `src/product-preview-host.js`: iframe lifecycle, section navigation, reset, expansion, and focus reveal.
+- `src/product-preview-tour.js`: guided walkthrough playback and manual takeover.
+- `src/analytics-deck.js`: Follow the work cards and their embedded Usage views.
 - `src/icons.js`: bundled marketing icons.
 - `preview/index.html`, `src/preview/`: React entry, typed sample API, fixtures, analytics, archived daily summaries, and trusted host messaging.
-- `vendor/megatron/`: 109 pinned app renderer and shared files, API types, license, and SHA-256 provenance.
+- `vendor/megatron/`: pinned app renderer, shared code and API types, license, and SHA-256 provenance.
 - `scripts/preview/`: reproducible renderer import and integrity checks.
 - `scripts/qa/`: headless Playwright verification suites and Electron reference comparison.
 - `scripts/ci/`: CI preview lifecycle orchestration and regression test harness.
@@ -95,7 +97,7 @@ Usage retains recorded project locations and existing confirmed links. Project r
 
 Copy was grounded in the app's README, PRODUCT.md, DESIGN.md, main/preload IPC contracts, permission-aware scanners, deterministic linter, scoped plugin CLI actions, database cost/context queries, parent-folder discovery, and renderer views. The desktop app is not modified by this website.
 
-Megatron v0.6.1 was published on December 3, 2026 (UTC). The installation section links its 64-bit Windows installer (107 MB), the versionless Homebrew cask, and the versionless curl installer. The macOS build is ad-hoc signed and ships as a zip without notarization. The Windows installer is unsigned. `install.sh` is linked only as the `releases/latest/download` asset. At each release, update the version label, the Windows download link, and its displayed file size together, and recheck platform, signing, and update claims against the app's `docs/releases.md`.
+Megatron v0.6.1 was published on December 3, 2026 (UTC). The installation section links its unsigned 64-bit Windows installer (112,373,459 bytes, displayed as 107 MB) and provides the versionless Homebrew and curl commands for Apple silicon Macs. The macOS build is ad-hoc signed and ships as a zip without notarization. The curl command uses the `releases/latest/download/install.sh` asset. At each release, update the version label, the Windows download link, and its displayed file size together, and recheck platform, signing, and update claims against the app's `docs/releases.md`.
 
 Megatron is presented as currently free and MIT-licensed, with no commitments about future pricing. Preview metrics, skills, plugins, and definitions are illustrative, not user testimonials or product performance claims.
 
@@ -113,7 +115,9 @@ Resident tax asks for consent before its first measurement. The browser illustra
 
 At narrow website widths the app retains its 860px minimum client width and scales to fit. Expand preview opens the same iframe in a native modal dialog and preserves its state, including the sidebar preference. Escape dismisses app controls before closing expansion. Reset sample pins the sidebar again.
 
-The preview toolbar contains section tabs, Reset sample, and expansion controls. Inventory change simulations remain in the local QA harness to verify recovery and refresh behavior. They never watch or change visitor files. The Resident Tax sample under Follow the work immediately follows the main preview's Light, Dark, or System appearance, including system preference changes and Reset, without reloading its data or closing its category dialog.
+The preview toolbar has section tabs, **Play walkthrough**, **Reset sample**, and **Expand preview**. The walkthrough demonstrates sidebar controls, Skills, Plugins, MCP servers, and Usage. It loops while the preview is in view. Choose **Take control** to switch to manual exploration. With reduced motion enabled, playback starts only on request.
+
+Inventory change simulations remain in the local QA harness to verify recovery and refresh behavior. They never watch or change visitor files. The Resident Tax sample under Follow the work immediately follows the main preview's Light, Dark, or System appearance, including system preference changes and Reset, without reloading its data or closing its category dialog.
 
 The desktop watches approved inventory locations after changes settle and reconciles missed events periodically. Full startup, focus, folder-grant, plugin-action, and manual scans retain their existing behavior. Confirmed missing discovered children beneath readable grants are pruned; missing directly granted roots and unreadable sources retain cached inventory. Warnings remain scoped to the affected folder. Settings retains the manual-rescan result while its source details reflect the latest background scan.
 
@@ -139,7 +143,7 @@ The visual sweep builds the site and starts a temporary production preview when 
 
 ## Updating the app renderer
 
-The authoritative revision and six integration patches are recorded in `vendor/megatron/provenance.json`. Import a reviewed app checkout with the sync tool:
+The source revision, file hashes, and integration patches are recorded in `vendor/megatron/provenance.json`. Import a reviewed app checkout with the sync tool:
 
 ```powershell
 npm run preview:sync -- C:\Megatron
