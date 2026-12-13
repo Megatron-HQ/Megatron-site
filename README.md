@@ -97,7 +97,7 @@ Usage retains recorded project locations and existing confirmed links. Project r
 
 Copy was grounded in the app's README, PRODUCT.md, DESIGN.md, main/preload IPC contracts, permission-aware scanners, deterministic linter, scoped plugin CLI actions, database cost/context queries, parent-folder discovery, and renderer views. The desktop app is not modified by this website.
 
-Megatron v0.6.1 was published on December 3, 2026 (UTC). The installation section links its unsigned 64-bit Windows installer (112,373,459 bytes, displayed as 107 MB) and provides the versionless Homebrew and curl commands for Apple silicon Macs. The macOS build is ad-hoc signed and ships as a zip without notarization. The curl command uses the `releases/latest/download/install.sh` asset. At each release, update the version label, the Windows download link, and its displayed file size together, and recheck platform, signing, and update claims against the app's `docs/releases.md`.
+Megatron v0.6.2 was published on December 13, 2026 (UTC). The installation section links its unsigned 64-bit Windows installer (111,974,580 bytes, displayed as 107 MB) and provides the versionless Homebrew and curl commands for Apple silicon Macs. The macOS build is ad-hoc signed and ships as a zip without notarization. The curl command uses the `releases/latest/download/install.sh` asset. At each release, update the version label, the Windows download link, and its displayed file size together, and recheck platform, signing, and update claims against the app's `docs/releases.md`.
 
 Megatron is presented as currently free and MIT-licensed, with no commitments about future pricing. Preview metrics, skills, plugins, and definitions are illustrative, not user testimonials or product performance claims.
 

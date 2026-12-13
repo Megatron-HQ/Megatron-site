@@ -42,7 +42,7 @@ import {
 
 const baseUrl = process.env.MEGATRON_TEST_URL || 'http://127.0.0.1:5173/'
 const windowsInstallerUrl =
-  'https://github.com/Megatron-HQ/Megatron/releases/download/v0.6.1/megatron-0.6.1-setup.exe'
+  'https://github.com/Megatron-HQ/Megatron/releases/download/v0.6.2/megatron-0.6.2-setup.exe'
 const directory = join(resolve(import.meta.dirname, '../..'), '.qa')
 await mkdir(directory, { recursive: true })
 const browser = await launchBrowser()
@@ -165,7 +165,7 @@ try {
   assert.ok(await windowsPanel.isVisible())
   assert.equal(
     await page.locator('.release-status strong').textContent(),
-    'Megatron 0.6.1'
+    'Megatron 0.6.2'
   )
   assert.equal(
     await windowsPanel

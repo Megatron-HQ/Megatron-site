@@ -50,7 +50,7 @@ The interactive preview runs on session-only sample data in the browser. The pub
 - Megatron runs alongside Claude Code and does not replace it. It does not edit skill definitions or run skill scripts. Plugin management is a separate capability that goes through Claude Code's own CLI.
 - Megatron is free and open source under MIT today. Future pricing is undecided: make no commitments either way.
 - Platforms are Apple silicon macOS and 64-bit Windows. On Windows, use a Claude Code installation on Windows itself.
-- Distribution ships as an Apple silicon zip and a 64-bit Windows installer. v0.6.1 was published on December 3, 2026 (UTC). The release workflow updates the Homebrew cask after publishing. [Release](https://github.com/Megatron-HQ/Megatron/releases/tag/v0.6.1) · [Homebrew cask](https://github.com/Megatron-HQ/homebrew-tap/blob/main/Casks/megatron.rb)
+- Distribution ships as an Apple silicon zip and a 64-bit Windows installer. v0.6.2 was published on December 13, 2026 (UTC). The release workflow updates the Homebrew cask after publishing. [Release](https://github.com/Megatron-HQ/Megatron/releases/tag/v0.6.2) · [Homebrew cask](https://github.com/Megatron-HQ/homebrew-tap/blob/main/Casks/megatron.rb)
 - Never describe the app as making no network requests: it checks github.com for updates, and plugin actions and Resident tax run Claude Code's CLI, which may use the network.
 - The vendored renderer is never edited by hand. Updates go through `npm run preview:sync` with recorded provenance.
 - Website measurement is limited to production marketing visits and performance. It collects redacted URLs through Vercel, with browser preview activity excluded from collection.
