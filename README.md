@@ -103,7 +103,7 @@ Megatron is presented as currently free and MIT-licensed, with no commitments ab
 
 ## Verification
 
-The current snapshot is Megatron `v0.6.1` (`4c412cc`). The sidebar starts pinned. Collapse it with the brand-row toggle or Ctrl+B (Command+B in the macOS sample), then hover a section icon to peek. Select a filter or panel to switch sections. About replays the release's sidebar highlight. Archived Skill invocations and MCP calls contribute to inventory and rolling Usage, and sample worktree sessions contribute to the Canonical Checkout. The source revision, file hashes, and browser integration patches are recorded in [renderer provenance](vendor/megatron/provenance.json).
+The current snapshot is Megatron `v0.6.2` (`c02fa2e`). The sidebar starts pinned. Collapse it with the brand-row toggle or Ctrl+B (Command+B in the macOS sample), then hover a section icon to peek. Select a filter or panel to switch sections. About shows v0.6.2 and replays the latest authored What's New entry, the v0.6.1 sidebar highlight. Archived Skill invocations and MCP calls contribute to inventory and rolling Usage, and sample worktree sessions contribute to the Canonical Checkout. The source revision, file hashes, and browser integration patches are recorded in [renderer provenance](vendor/megatron/provenance.json).
 
 The current and previous sync records document the upstream changes and local verification. [v0.6.1 sync](docs/upstream-sync-2026-12-03.md) · [v0.5.1 sync](docs/upstream-sync-2026-11-25.md) · [v0.4.0 sync](docs/upstream-sync-2026-11-19.md)
 

@@ -119,7 +119,7 @@ try {
   await page.goto(baseUrl)
   await verifyMcpAddAndSignIn(await preparePreview(page))
   results.push(
-    'Megatron 0.6.1 About and sidebar spotlight passed, along with the historical MCP highlights, inventory, folder access, and four-area welcome.'
+    'Megatron 0.6.2 About and the v0.6.1 sidebar spotlight passed, along with the historical MCP highlights, inventory, folder access, and four-area welcome.'
   )
   results.push(
     'Megatron 0.3.0: daily and hourly token details, keyboard focus, Claude Code Folder switching and recovery, linked skills and scan warnings passed.'

@@ -60,6 +60,18 @@ test('inventory changes publish only inventory sources and preserve token and pr
   assert.equal((await sample.api.listSkills()).scanSummary!.isStartup, false)
 })
 
+test('only a full scan mirrors Claude Code’s skill counter', async () => {
+  const sample = demo()
+  const full = (await sample.api.rescan()).sources.map((source) => source.name)
+  assert.ok(full.includes('scanClaudeSkillUsage'))
+  const summaries: string[][] = []
+  sample.api.onScanComplete(({ summary }) =>
+    summaries.push(summary.sources.map((source) => source.name))
+  )
+  await sample.simulateInventoryChange('delete-project')
+  assert.ok(!summaries[0].includes('scanClaudeSkillUsage'))
+})
+
 test('removing a discovered project prunes scoped installs and unshared plugin skills', async () => {
   const sample = demo()
   await sample.simulateInventoryChange('delete-project')

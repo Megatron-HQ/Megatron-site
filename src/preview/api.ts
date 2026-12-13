@@ -460,6 +460,9 @@ export function createDemoApi(options: DemoOptions = {}) {
           : []),
         ...(!inventoryOnly
           ? [
+              // The desktop mirrors .claude.json skillUsage on full scans
+              // only: Claude Code rewrites that file too often to watch.
+              { name: 'scanClaudeSkillUsage', status: 'complete' as const },
               {
                 name: 'scanTranscripts',
                 status:

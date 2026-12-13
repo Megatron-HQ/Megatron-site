@@ -42,7 +42,7 @@ async function verifyUpdatesAndWelcome(app, page, directory) {
   await settings.screenshot({ path: join(directory, 'settings-updates.png') })
 
   await settings.getByRole('tab', { name: 'About', exact: true }).press('Enter')
-  await settings.getByText('v0.6.1', { exact: true }).waitFor()
+  await settings.getByText('v0.6.2', { exact: true }).waitFor()
   await activate(
     settings.getByRole('button', { name: 'Show welcome', exact: true })
   )

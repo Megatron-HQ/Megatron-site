@@ -169,6 +169,7 @@ test('rescans publish archive progress before finishing the matching run', async
   const summary = await scan
   assert.deepEqual(events, [
     { type: 'start', id: activity.id },
+    { type: 'progress', id: activity.id, source: 'scanClaudeSkillUsage' },
     { type: 'progress', id: activity.id, source: 'scanTranscripts' },
     { type: 'progress', id: activity.id, source: 'archiveTokens' },
     { type: 'progress', id: activity.id, source: 'scanPromptHistory' },
@@ -176,7 +177,7 @@ test('rescans publish archive progress before finishing the matching run', async
     { type: 'finish', id: activity.id }
   ])
   assert.equal(summary.isStartup, false)
-  assert.equal(summary.sources[1].name, 'archiveTokens')
+  assert.equal(summary.sources[2].name, 'archiveTokens')
   assert.equal((await api.listSkills()).scanActivity, null)
   unsubscribe()
   events.length = 0
@@ -599,7 +600,10 @@ test('scan-failed scenario returns a failed scan outcome', async () => {
   const { api } = createDemoApi({ actionDelayMs: 0, scenario: 'scan-failed' })
   const summary = await api.rescan()
   assert.equal(summary.outcome, 'failed')
-  assert.equal(summary.sources[0].status, 'failed')
+  assert.equal(
+    summary.sources.find((source) => source.name === 'scanTranscripts')?.status,
+    'failed'
+  )
 })
 
 test('listProjects handles empty and availability diagnostic scenarios', async () => {

@@ -66,7 +66,7 @@ The interactive preview runs on session-only sample data in the browser. The pub
 
 ## Evidence on Hand
 
-- The interactive preview uses Megatron's v0.6.1 renderer (`4c412cc`) and a session-only sidebar preference. Sample data covers MCP Add, connection checks, sign-in, folder access, and archived Skill and tool-call analytics. Resident tax asks before running its first sample measurement.
+- The interactive preview uses Megatron's v0.6.2 renderer (`c02fa2e`) and a session-only sidebar preference. Sample data covers MCP Add, connection checks, sign-in, folder access, and archived Skill and tool-call analytics. Resident tax asks before running its first sample measurement.
 - **Open source:** [github.com/Megatron-HQ/Megatron](https://github.com/Megatron-HQ/Megatron) under the MIT license.
 - **App icon:** `public/megatron-icon.png`.
 - **Absent, and must not be invented:** testimonials, customer or company logos, ratings, user or download counts, star counts, benchmarks, savings or performance claims, and press. Figures in the preview and illustrations are samples, not measurements.

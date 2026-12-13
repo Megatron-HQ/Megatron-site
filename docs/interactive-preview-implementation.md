@@ -4,7 +4,7 @@ The website embeds Megatron's React renderer. Skills, Plugins, MCP servers, all 
 
 ## Renderer authority
 
-- The v0.6.1 snapshot pins app revision `4c412cc8cc2c5fee7b606b41a5b6c83e615793a8`. The manifest records the shared API, project identity, release catalog, rail logo, license, and renderer source hashes.
+- The v0.6.2 snapshot pins app revision `c02fa2e709a94c8c857400c40d0d20ea450adb77`. The manifest records the shared API, project identity, release catalog, rail logo, license, and renderer source hashes.
 - The integration patches scope Tailwind discovery, connect trusted host navigation, protect focus in the three inventories, restore focus when repinning with reduced motion, and make the project identity and What's New helpers usable by Node tests.
 - `src/preview/runtime.ts` installs `window.api` before any app module evaluates, as the desktop preload does. Since 0.2.0 the onboarding dialog reads `window.api.platform` at import time.
 - 0.2.0 sample behavior: the updater reports `unsupported`, so Check now stays disabled while the automatic-check switch works for the session; the first-run welcome stays closed on load and opens from Settings → Show welcome (or `?scenario=onboarding`); the sample home is `C:\Users\demo`, outside every sample project, so folder suggestions appear; stale-skill markers, plugin contents, and non-overlapping grants follow the desktop rules over sample data.
@@ -17,7 +17,7 @@ The website embeds Megatron's React renderer. Skills, Plugins, MCP servers, all 
 
 The preview retains an 860px minimum client width and scales the desktop layout at narrower website widths. The expanded view uses the same session and supports keyboard focus and Escape. The verification suite checks horizontal overflow, navigation, installation copying, FAQ controls, and reduced motion.
 
-The v0.6.1 sidebar starts pinned. The renderer handles the collapse and pin controls, shortcut, section peeks, and focus restoration. The adapter keeps the preference in sample state, so it follows the iframe into the expanded view and resets with the rest of the sample. Settings → About replays the release's sidebar highlight and briefly opens the collapsed sidebar for its spotlight.
+The sidebar, introduced in v0.6.1, starts pinned. The renderer handles the collapse and pin controls, shortcut, section peeks, and focus restoration. The adapter keeps the preference in sample state, so it follows the iframe into the expanded view and resets with the rest of the sample. Settings → About shows v0.6.2 and replays the v0.6.1 sidebar highlight, the latest authored What's New entry, and briefly opens the collapsed sidebar for its spotlight.
 
 `src/preview/api.ts` provides the complete typed browser API over session-only sample state. Folder grants, native plugin commands, rescans, external app links, and data-folder reveal are simulated. No visitor filesystem, CLI, database, backend, or telemetry access is introduced. Reset cancels stale pending actions and restores the original state.
 
