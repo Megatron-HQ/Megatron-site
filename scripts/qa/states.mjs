@@ -45,7 +45,7 @@ export async function verifyPreviewStates(page, baseUrl) {
   }
   await expectRowCount(
     app.locator('tbody tr'),
-    20,
+    21,
     'Chevron expansion must preserve the current filter.'
   )
   await app.getByRole('button', { name: 'Projects', exact: true }).click()
@@ -68,7 +68,7 @@ export async function verifyPreviewStates(page, baseUrl) {
     'Clicking again must re-expand the list.'
   )
   await app.getByRole('button', { name: 'Global', exact: true }).click()
-  await expectRowCount(app.locator('tbody tr'), 9)
+  await expectRowCount(app.locator('tbody tr'), 10)
   assert.equal(
     await app.locator('thead').getByText('Source', { exact: true }).count(),
     0
@@ -83,7 +83,7 @@ export async function verifyPreviewStates(page, baseUrl) {
       .locator('thead')
       .getByRole('button', { name: column, exact: true })
       .click()
-    await expectRowCount(app.locator('tbody tr'), 20)
+    await expectRowCount(app.locator('tbody tr'), 21)
   }
   await app.getByRole('button', { name: /EST\. tokens/ }).click()
   await app
@@ -115,7 +115,7 @@ export async function verifyPreviewStates(page, baseUrl) {
   await app.getByRole('button', { name: 'Back to skills', exact: true }).click()
   await expectRowCount(
     app.locator('tbody tr'),
-    20,
+    21,
     'Palette navigation must clear an incompatible source filter.'
   )
   await openSkill(app)
@@ -485,7 +485,7 @@ export async function verifyPreviewStates(page, baseUrl) {
     .click()
   await expectRowCount(
     freshApp.locator('tbody tr'),
-    20,
+    21,
     'Revoking a parent grant that absorbed a repository must leave the original inventory intact.'
   )
   await freshApp

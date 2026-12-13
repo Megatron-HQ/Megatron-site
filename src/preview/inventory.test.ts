@@ -16,7 +16,7 @@ test('sample file additions, edits and deletions reconcile inventory and reset r
   const sample = demo()
   await sample.simulateInventoryChange('add-skill')
   await sample.simulateInventoryChange('add-skill')
-  assert.equal((await sample.api.listSkills()).skills.length, 21)
+  assert.equal((await sample.api.listSkills()).skills.length, 22)
   const added = (await sample.api.listSkills()).skills.filter(
     (row) => row.name === 'release-readiness'
   )
@@ -35,7 +35,7 @@ test('sample file additions, edits and deletions reconcile inventory and reset r
     'A new folder grant must not resurrect a deleted file.'
   )
   sample.reset()
-  assert.equal((await sample.api.listSkills()).skills.length, 20)
+  assert.equal((await sample.api.listSkills()).skills.length, 21)
   assert.equal(
     (await sample.api.openSkillMeta(15))!.skill.description,
     'Deploy the web application.'
@@ -217,7 +217,7 @@ test('reset cancels pending inventory notifications and clears the simulated cha
   const afterReset = finishes
   await pending
   assert.equal(finishes, afterReset)
-  assert.equal((await sample.api.listSkills()).skills.length, 20)
+  assert.equal((await sample.api.listSkills()).skills.length, 21)
   assert.deepEqual(notices, [])
 })
 
@@ -227,7 +227,7 @@ test('unknown inventory actions fail before altering sample state', async () => 
     sample.simulateInventoryChange('read-local-files' as never),
     /Unknown/
   )
-  assert.equal((await sample.api.listSkills()).skills.length, 20)
+  assert.equal((await sample.api.listSkills()).skills.length, 21)
 })
 
 test('a background summary is newer than the requested rescan it follows', async () => {

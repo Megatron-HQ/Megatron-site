@@ -185,7 +185,7 @@ export async function verifyPreview(page) {
   // Exercise startup from navigation commit while the preview can still be mounting.
   await page.reload({ waitUntil: 'commit' })
   const app = await preparePreview(page)
-  await expectRowCount(app.locator('tbody tr'), 20)
+  await expectRowCount(app.locator('tbody tr'), 21)
   assert.equal(await sheetLeft(app), 56 + 220)
   await verifySkillUseSources(app)
   await app.getByRole('button', { name: 'Tokens', exact: true }).click()
@@ -315,7 +315,7 @@ export async function verifyPreview(page) {
   await app
     .getByRole('button', { name: 'Search skills', exact: false })
     .waitFor()
-  await expectRowCount(app.locator('tbody tr'), 20)
+  await expectRowCount(app.locator('tbody tr'), 21)
   await page
     .getByRole('button', { name: 'Expand preview', exact: true })
     .click()
@@ -385,7 +385,7 @@ async function verifySkillUseSources(app) {
     .waitFor()
   await app.getByRole('button', { name: 'Back to skills', exact: true }).click()
   await app.getByRole('button', { name: 'All Skills', exact: true }).click()
-  await expectRowCount(app.locator('tbody tr'), 20)
+  await expectRowCount(app.locator('tbody tr'), 21)
 }
 
 function sheetLeft(app) {

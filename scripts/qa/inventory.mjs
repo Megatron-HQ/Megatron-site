@@ -37,13 +37,13 @@ export async function verifyInventoryChanges(page, baseUrl, directory) {
     await page.goto(baseUrl)
     const app = await preparePreview(page)
     await page.locator('#product').scrollIntoViewIfNeeded()
-    await expectRowCount(app.locator('tbody tr'), 20)
+    await expectRowCount(app.locator('tbody tr'), 21)
     await simulateInventoryChange(page, 'add-skill')
     await app
       .locator('tbody tr')
       .filter({ hasText: 'release-readiness' })
       .waitFor()
-    await expectRowCount(app.locator('tbody tr'), 21)
+    await expectRowCount(app.locator('tbody tr'), 22)
     await openSkill(app, 'deploy')
     await simulateInventoryChange(page, 'edit-skill')
     await app

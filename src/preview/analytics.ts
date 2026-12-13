@@ -20,7 +20,10 @@ import type {
   TriggerTypeCount,
   UsageOverview
 } from '../../vendor/megatron/src/shared/ipc'
-import { isWithinProjectPath } from '../../vendor/megatron/src/shared/project-path.ts'
+import {
+  isWithinProjectPath,
+  normalizeProjectPath
+} from '../../vendor/megatron/src/shared/project-path.ts'
 import { sampleSkillProject } from './usage-projects.ts'
 import { buildTokenStats, sampleHistoryCoverage } from './usage-history.ts'
 import {
@@ -176,6 +179,52 @@ export function resolveSampleSkill(
   return scoped.length === 1 ? scoped[0] : null
 }
 
+// The skill whose folder a use recorded, else the name rules: a recorded
+// folder is what Claude Code actually ran, so it outranks shadowing.
+export function sampleSkillOwner(
+  state: SampleState,
+  event: SampleEvent
+): SkillRow | null {
+  if (event.skillName === null) return null
+  const recorded =
+    event.skillPath === undefined
+      ? undefined
+      : state.skills.find(
+          (skill) =>
+            normalizeProjectPath(skill.source_path) ===
+            normalizeProjectPath(event.skillPath!)
+        )
+  return (
+    recorded ??
+    resolveSampleSkill(
+      state.skills,
+      event.skillName,
+      sampleSkillProject(event.project, state)
+    )
+  )
+}
+
+// A name resolves when all of its uses belong to one listed skill.
+function resolveSampleSkillName(
+  state: SampleState,
+  skillName: string,
+  uses: SampleEvent[]
+): {
+  skill: SkillRow | null
+  resolution: 'installed' | 'ambiguous' | 'missing'
+} {
+  const owners = new Set(uses.map((event) => sampleSkillOwner(state, event)))
+  const [owner] = owners
+  if (owners.size === 1 && owner)
+    return { skill: owner, resolution: 'installed' }
+  return {
+    skill: null,
+    resolution: state.skills.some((row) => row.name === skillName)
+      ? 'ambiguous'
+      : 'missing'
+  }
+}
+
 // Mirrors the desktop query: the counter speaks only for a row whose name no
 // other row carries, because Claude Code keys it by name alone.
 export function sampleClaudeSkillUsage(
@@ -198,11 +247,7 @@ export function sampleInvocation(
   state: SampleState,
   event: SampleEvent
 ): SkillInvocationRecord {
-  const target = resolveSampleSkill(
-    state.skills,
-    event.skillName ?? '',
-    sampleSkillProject(event.project, state)
-  )
+  const target = sampleSkillOwner(state, event)
   return {
     preceding_user_text: event.transcriptPruned ? '' : event.prompt,
     invoked_at: event.at,
@@ -475,17 +520,17 @@ function skillWindow(
       () => 1
     )
   ].map(([skillName, count]) => {
-    const target = resolveSampleSkill(state.skills, skillName)
+    const { skill, resolution } = resolveSampleSkillName(
+      state,
+      skillName,
+      invocations.filter((row) => row.skillName === skillName)
+    )
     return {
       skillName,
       count,
-      skillId: target?.id ?? null,
-      sourceType: target?.source_type ?? null,
-      resolution: target
-        ? ('installed' as const)
-        : state.skills.some((row) => row.name === skillName)
-          ? ('ambiguous' as const)
-          : ('missing' as const)
+      skillId: skill?.id ?? null,
+      sourceType: skill?.source_type ?? null,
+      resolution
     }
   })
   return {

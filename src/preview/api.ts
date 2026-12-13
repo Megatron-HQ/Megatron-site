@@ -57,8 +57,8 @@ import {
 import {
   buildUsageOverview,
   knownSampleInvocations,
-  resolveSampleSkill,
   sampleClaudeSkillUsage,
+  sampleSkillOwner,
   sampleInvocation,
   triggerCounts
 } from './analytics.ts'
@@ -126,7 +126,6 @@ import {
   linkSampleUsageProjects,
   reconcileSampleUsageProjects,
   sampleClaudeAppChat,
-  sampleSkillProject,
   sampleUsageProjectCatalog,
   unlinkSampleUsageProject
 } from './usage-projects.ts'
@@ -374,7 +373,6 @@ export function createDemoApi(options: DemoOptions = {}) {
     return { outcome: 'chosen', status: copy(claudeFolder) }
   }
 
-  const projectForSkill = (path: string) => sampleSkillProject(path, state)
   function startSampleDiscovery(): void {
     scanActivity = {
       id: ++nextScanId,
@@ -562,18 +560,9 @@ export function createDemoApi(options: DemoOptions = {}) {
     return base
       .filter((skill) => projectVisible(skill.project_root))
       .map((skill) => {
-        const events =
-          skill.shadowed_by_skill_id !== null
-            ? []
-            : invocations.filter(
-                (event) =>
-                  event.skillName === skill.name &&
-                  resolveSampleSkill(
-                    state.skills,
-                    skill.name,
-                    projectForSkill(event.project)
-                  )?.id === skill.id
-              )
+        const events = invocations.filter(
+          (event) => sampleSkillOwner(state, event)?.id === skill.id
+        )
         return {
           ...skill,
           total_invocations: events.length,
@@ -607,17 +596,9 @@ export function createDemoApi(options: DemoOptions = {}) {
 
   function history(id: number) {
     const skill = state.skills.find((row) => row.id === id)
-    if (!skill || skill.shadowed_by_skill_id !== null) return []
+    if (!skill) return []
     return knownSampleInvocations(state)
-      .filter(
-        (event) =>
-          event.skillName === skill.name &&
-          resolveSampleSkill(
-            state.skills,
-            skill.name,
-            projectForSkill(event.project)
-          )?.id === id
-      )
+      .filter((event) => sampleSkillOwner(state, event)?.id === id)
       .toReversed()
       .map((event) => sampleInvocation(state, event))
   }
@@ -629,14 +610,8 @@ export function createDemoApi(options: DemoOptions = {}) {
       projects.set(row.cwd, (projects.get(row.cwd) ?? 0) + 1)
     return {
       byTriggerType: triggerCounts(
-        state.events.filter(
-          (event) =>
-            event.skillName !== null &&
-            resolveSampleSkill(
-              state.skills,
-              event.skillName,
-              projectForSkill(event.project)
-            )?.id === id
+        knownSampleInvocations(state).filter(
+          (event) => sampleSkillOwner(state, event)?.id === id
         )
       ),
       byProject: [...projects]

@@ -1034,7 +1034,10 @@ test('a pruned invocation contributes once to inventory and recent Skills Usage 
     endAt: window.endAt
   })
   assert.equal(
-    records.filter(({ transcript_pruned }) => transcript_pruned === 1).length,
+    records.filter(
+      ({ skillName, transcript_pruned }) =>
+        skillName === 'code-review' && transcript_pruned === 1
+    ).length,
     1
   )
   assert.equal(window.invocationCount, records.length)

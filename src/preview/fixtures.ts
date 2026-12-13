@@ -105,6 +105,18 @@ const SAMPLE_ACTIVITY_PROJECTS = [
   SAMPLE_PARENT
 ]
 const USER_CLAUDE_ROOT = windowsPath(SAMPLE_HOME, '.claude')
+// claude.ai syncs skills into one `<organizationUuid>_<accountUuid>` bucket per
+// signed-in account, and Claude Code calls them `anthropic-skills:<name>`.
+const SAMPLE_SYNC_BUCKET =
+  '00000000-0000-4000-8000-00000000c1a0_00000000-0000-4000-8000-0000000000a1'
+export const SAMPLE_SYNCED_BUCKET_SKILL = 'anthropic-skills:meeting-notes'
+const SAMPLE_SYNCED_BUCKET_SKILL_PATH = windowsPath(
+  USER_CLAUDE_ROOT,
+  'skills',
+  'synced',
+  SAMPLE_SYNC_BUCKET,
+  'meeting-notes'
+)
 const PLUGIN_CACHE_ROOT = windowsPath(USER_CLAUDE_ROOT, 'plugins', 'cache')
 const TOKEN_ONLY_SAMPLE_OUTPUT = 9000
 export const CONTEXT_LIMIT = 2666
@@ -266,6 +278,9 @@ export interface SampleEvent {
   // is the head's own counter rather than the exact branch sum.
   costEstimated?: boolean
   transcriptPruned?: true
+  // The "Base directory for this skill" folder Claude Code recorded. It
+  // outranks every name rule when it matches a listed skill's source_path.
+  skillPath?: string
 }
 
 export interface SampleState {
@@ -608,6 +623,17 @@ export function createSampleState(now: Date): SampleState {
       'global',
       'Inspect changes and verify their behavior end to end.',
       { est_listing_tokens: 210 }
+    ),
+    skill(
+      21,
+      SAMPLE_SYNCED_BUCKET_SKILL,
+      'global',
+      'Turn meeting notes into decisions, owners, and follow-ups.',
+      {
+        is_synced: 1,
+        source_path: SAMPLE_SYNCED_BUCKET_SKILL_PATH,
+        est_listing_tokens: 96
+      }
     )
   ]
   const install = (
@@ -711,11 +737,17 @@ export function createSampleState(now: Date): SampleState {
       image && index % 29 === 1
         ? baseTime - 2 * HOUR_MS + 8 * 60 * 1000
         : baseTime
+    const cycledName = names[index % names.length]
     const skillName = image
       ? 'code-review'
       : index % 5 === 0
         ? null
-        : names[index % names.length]
+        : // Alternate the synced slot between a root synced skill and a
+          // claude.ai bucket skill, keeping every other skill's uses.
+          cycledName === 'synced-brief' &&
+            Math.floor(index / names.length) % 2 === 1
+          ? SAMPLE_SYNCED_BUCKET_SKILL
+          : cycledName
     const trigger: TriggerType = image
       ? 'autonomous'
       : skillName === 'manual-plan'
@@ -756,6 +788,30 @@ export function createSampleState(now: Date): SampleState {
         prompt: '',
         bareSlash: false,
         skillName: 'code-review',
+        trigger: 'user_invoked',
+        model: '',
+        effort: 'not_recorded',
+        outputTokens: 0,
+        tokens: null,
+        costCents: null,
+        transcriptPruned: true
+      },
+      // A session started in the parent folder records a sibling repository's
+      // skill as `<dir>:<name>`. Its recorded folder credits the project
+      // skill, even though a global skill shadows that name inside the repo.
+      {
+        at: new Date(now.getTime() - 4 * DAY_MS).toISOString(),
+        sessionId: 'archived-parent-review',
+        project: SAMPLE_PARENT,
+        prompt: '',
+        bareSlash: false,
+        skillName: 'web-app:code-review',
+        skillPath: windowsPath(
+          SAMPLE_PROJECT,
+          '.claude',
+          'skills',
+          'code-review'
+        ),
         trigger: 'user_invoked',
         model: '',
         effort: 'not_recorded',
