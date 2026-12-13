@@ -99,8 +99,12 @@ export function findStaleSkillIds(
           }
     if (existedSince === null || existedSince >= windowStart) continue
     if (!hadOpportunity(scope, evidence.observations, windowStart)) continue
-    const lastInvoked = timeOf(skill.last_invoked_at)
-    if (lastInvoked === null || lastInvoked < windowStart) stale.add(skill.id)
+    // Claude Code's own counter can see a use whose transcript the sample
+    // never recorded.
+    const lastUses = [skill.last_invoked_at, skill.claude_last_used_at]
+      .map(timeOf)
+      .filter((time): time is number => time !== null)
+    if (!lastUses.some((time) => time >= windowStart)) stale.add(skill.id)
   }
   return stale
 }

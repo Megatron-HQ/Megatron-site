@@ -187,6 +187,7 @@ export async function verifyPreview(page) {
   const app = await preparePreview(page)
   await expectRowCount(app.locator('tbody tr'), 20)
   assert.equal(await sheetLeft(app), 56 + 220)
+  await verifySkillUseSources(app)
   await app.getByRole('button', { name: 'Tokens', exact: true }).click()
   await app.locator('tbody tr').first().focus()
   await page.keyboard.press('ArrowDown')
@@ -349,6 +350,42 @@ export async function verifyPreview(page) {
   await waitForFocus(
     page.getByRole('button', { name: 'Expand preview', exact: true })
   )
+}
+
+function usesCell(app, skillName) {
+  return app
+    .locator('tbody tr')
+    .filter({ hasText: skillName })
+    .first()
+    .locator('td')
+    .last()
+    .locator('span')
+}
+
+// Megatron's own count, else Claude Code's counter in italics, else "None".
+async function verifySkillUseSources(app) {
+  const counter = usesCell(app, 'release-check')
+  assert.equal(await counter.textContent(), '14')
+  assert.match(await counter.getAttribute('class'), /\bitalic\b/)
+  assert.match(
+    await counter.getAttribute('title'),
+    /^From Claude Code's own counter, last on .+ no record of a use/
+  )
+  const none = usesCell(app, 'legacy-deploy')
+  assert.equal(await none.textContent(), 'None')
+  assert.match(await none.getAttribute('title'), /^No uses since /)
+  const own = usesCell(app, 'grill-me')
+  assert.doesNotMatch(await own.getAttribute('class'), /\bitalic\b/)
+  assert.equal(await own.getAttribute('title'), null)
+
+  await openSkill(app, 'release-check')
+  await app
+    .getByTitle(/, from Claude Code's own counter$/)
+    .first()
+    .waitFor()
+  await app.getByRole('button', { name: 'Back to skills', exact: true }).click()
+  await app.getByRole('button', { name: 'All Skills', exact: true }).click()
+  await expectRowCount(app.locator('tbody tr'), 20)
 }
 
 function sheetLeft(app) {

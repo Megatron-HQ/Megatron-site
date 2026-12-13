@@ -58,6 +58,7 @@ import {
   buildUsageOverview,
   knownSampleInvocations,
   resolveSampleSkill,
+  sampleClaudeSkillUsage,
   sampleInvocation,
   triggerCounts
 } from './analytics.ts'
@@ -576,7 +577,8 @@ export function createDemoApi(options: DemoOptions = {}) {
         return {
           ...skill,
           total_invocations: events.length,
-          last_invoked_at: events.at(-1)?.at ?? null
+          last_invoked_at: events.at(-1)?.at ?? null,
+          ...sampleClaudeSkillUsage(state, skill)
         }
       })
   }

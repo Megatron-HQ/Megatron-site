@@ -53,6 +53,17 @@ test('a skill unused for 30 days while its scope was active is stale', () => {
   assert.deepEqual([...stale], [1])
 })
 
+test('a recent use in Claude Code’s own counter keeps a skill fresh', () => {
+  const stale = findStaleSkillIds(
+    [
+      skillRow(1, { claude_last_used_at: daysAgo(3) }),
+      skillRow(2, { claude_last_used_at: daysAgo(40) })
+    ],
+    evidence()
+  )
+  assert.deepEqual([...stale], [2])
+})
+
 test('an invocation before the window does not keep a skill fresh', () => {
   const stale = findStaleSkillIds(
     [skillRow(1, { last_invoked_at: daysAgo(31) })],

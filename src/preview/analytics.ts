@@ -176,6 +176,24 @@ export function resolveSampleSkill(
   return scoped.length === 1 ? scoped[0] : null
 }
 
+// Mirrors the desktop query: the counter speaks only for a row whose name no
+// other row carries, because Claude Code keys it by name alone.
+export function sampleClaudeSkillUsage(
+  state: SampleState,
+  skill: SkillRow
+): Pick<SkillRow, 'claude_usage_count' | 'claude_last_used_at'> {
+  const shared = state.skills.some(
+    (other) => other.name === skill.name && other.id !== skill.id
+  )
+  const counter = shared
+    ? undefined
+    : state.claudeSkillUsage?.find((row) => row.skillName === skill.name)
+  return {
+    claude_usage_count: counter?.usageCount ?? null,
+    claude_last_used_at: counter?.lastUsedAt ?? null
+  }
+}
+
 export function sampleInvocation(
   state: SampleState,
   event: SampleEvent

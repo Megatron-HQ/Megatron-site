@@ -281,6 +281,15 @@ export interface SampleState {
   prompts?: SamplePrompt[]
   promptCoverage?: HistoryCoverage
   worktrees?: WorktreeLink[]
+  claudeSkillUsage?: SampleClaudeSkillUsage[]
+}
+
+// Claude Code's own lifetime counter (.claude.json skillUsage). It is keyed by
+// name alone and outlives transcript pruning.
+export interface SampleClaudeSkillUsage {
+  skillName: string
+  usageCount: number
+  lastUsedAt: string
 }
 
 export interface SamplePrompt {
@@ -757,6 +766,27 @@ export function createSampleState(now: Date): SampleState {
       }
     ],
     history: sampleHistory(now),
+    claudeSkillUsage: [
+      // Used only before the sample's transcript coverage begins.
+      {
+        skillName: 'release-check',
+        usageCount: 14,
+        lastUsedAt: new Date(
+          now.getTime() - (SAMPLE_TRANSCRIPT_COVERAGE_DAYS + 12) * DAY_MS
+        ).toISOString()
+      },
+      {
+        skillName: 'grill-me',
+        usageCount: 38,
+        lastUsedAt: new Date(now.getTime() - DAY_MS).toISOString()
+      },
+      // Two rows share this name, so the counter can't speak for either.
+      {
+        skillName: 'code-review',
+        usageCount: 212,
+        lastUsedAt: new Date(now.getTime() - DAY_MS).toISOString()
+      }
+    ],
     folders: [{ path: SAMPLE_PARENT, granted_at: timestamp }],
     hiddenProjects: [],
     projects: [

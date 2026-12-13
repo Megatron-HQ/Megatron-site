@@ -986,6 +986,34 @@ test('a zero-call connector discovered by the general check can complete sign-in
   assert.equal((await api.checkMcpSignIn(ref)).ok, false)
 })
 
+test('Claude Code’s counter stands in for a skill Megatron never saw used', async () => {
+  const { api } = await createDemo()
+  const { skills, usesSince } = await api.listSkills()
+  const releaseCheck = skills.find(({ name }) => name === 'release-check')!
+  assert.equal(releaseCheck.total_invocations, 0)
+  assert.ok(releaseCheck.claude_usage_count! > 0)
+  assert.ok(
+    usesSince &&
+      releaseCheck.claude_last_used_at &&
+      releaseCheck.claude_last_used_at < usesSince
+  )
+  const unused = skills.find(({ name }) => name === 'refactor')!
+  assert.equal(unused.claude_usage_count, null)
+})
+
+test('Claude Code’s counter needs a unique name and never adds to Megatron’s count', async () => {
+  const { api } = await createDemo()
+  const { skills } = await api.listSkills()
+  const grillMe = skills.find(({ name }) => name === 'grill-me')!
+  assert.ok(grillMe.claude_usage_count! > 0)
+  assert.equal(
+    grillMe.total_invocations,
+    (await api.openSkillHistory(grillMe.id)).length
+  )
+  for (const row of skills.filter(({ name }) => name === 'code-review'))
+    assert.equal(row.claude_usage_count, null)
+})
+
 test('a pruned invocation contributes once to inventory and recent Skills Usage without a prompt or branch', async () => {
   const { api } = await createDemo()
   const { skills, usesSince } = await api.listSkills()
