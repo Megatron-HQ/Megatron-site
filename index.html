@@ -193,10 +193,11 @@
               <i data-lucide="scan-search" aria-hidden="true"></i>
               <h3>Every skill. One inventory.</h3>
               <p>
-                Global, project, and plugin skills, brought into the same view.
-                Search definitions, explore bundled files, and see where linked
-                skills point. Skills unused for 30 days get a quiet marker.
-                Skills and plugins stay in sync as files change.
+                Global, project, and plugin skills, including ones synced from
+                claude.ai, brought into the same view. Search definitions,
+                explore bundled files, and see where linked skills point. Skills
+                unused for 30 days get a quiet marker. Skills and plugins stay
+                in sync as files change.
               </p>
             </div>
             <div class="source-map" aria-label="The three skill sources">
@@ -952,11 +953,13 @@
                 Megatron keeps a local usage archive for each Claude Code folder
                 across scans and cache rebuilds. It archives skill invocations
                 and MCP tool calls as metadata, so recorded uses and calls can
-                still count after Claude Code prunes their transcripts. The
-                archive excludes prompts, arguments, and tool input and result
-                content. Coverage starts with the records Megatron has seen.
-                Activity and History use the same retained prompt records for
-                matching time intervals. The History panel shows annual
+                still count after Claude Code prunes their transcripts. Where
+                Megatron has no recorded use of a skill, Skills shows Claude
+                Code’s own lifetime count in italics, never added to Megatron’s.
+                The archive excludes prompts, arguments, and tool input and
+                result content. Coverage starts with the records Megatron has
+                seen. Activity and History use the same retained prompt records
+                for matching time intervals. The History panel shows annual
                 summaries, a yearly calendar, and a monthly project timeline.
                 Coverage notes separate missing history from days with no
                 activity; streaks count consecutive observed days with prompts.

@@ -19,6 +19,8 @@ The preview retains an 860px minimum client width and scales the desktop layout 
 
 The sidebar, introduced in v0.6.1, starts pinned. The renderer handles the collapse and pin controls, shortcut, section peeks, and focus restoration. The adapter keeps the preference in sample state, so it follows the iframe into the expanded view and resets with the rest of the sample. Settings → About shows v0.6.2 and replays the v0.6.1 sidebar highlight, the latest authored What's New entry, and briefly opens the collapsed sidebar for its spotlight.
 
+The v0.6.2 sample follows the desktop's skill attribution. A use whose recorded skill folder matches a listed skill belongs to that skill before any name rule applies, so an archived session started in `C:\Dev` credits `web-app:code-review` to the shadowed project `code-review`. Inventory counts, history, detail, invocation records, and Usage → Skills share one ownership rule in `src/preview/analytics.ts`. A claude.ai sync bucket under `~/.claude/skills/synced/` adds `anthropic-skills:meeting-notes`. The sample mirrors Claude Code's own lifetime counter for a few skill names. As on desktop, the counter speaks only for a uniquely named row, appears only where the sample has no recorded use, never adds to the sample's count, and keeps a recently used skill off the stale list. Full rescans report `scanClaudeSkillUsage`; watcher refreshes do not. See the [v0.6.2 sync record](upstream-sync-2026-12-13.md).
+
 `src/preview/api.ts` provides the complete typed browser API over session-only sample state. Folder grants, native plugin commands, rescans, external app links, and data-folder reveal are simulated. No visitor filesystem, CLI, database, backend, or telemetry access is introduced. Reset cancels stale pending actions and restores the original state.
 
 The v0.3.0 sample groups model and project tokens in each chart interval. A partial daily bucket uses its clipped time boundaries, while an empty interval stays unavailable. The browser shows the bundled What's New card from Settings and includes a linked skill with its target. Claude Code Folder choices switch between synthetic inventories and usage histories. Reset restores the default folder. The `worktree` sample credits a recorded worktree session to the Canonical Checkout and retains the recorded worktree path in the skill's history. The [November 18 sync review](upstream-sync-2026-11-18.md) records the upstream range and verification.
@@ -106,7 +108,7 @@ See the [detailed upstream review](upstream-sync-2026-11-04.md) for this run's e
 
 Local evidence lives in `.qa/app-reference/`, `.qa/results.json`, and `.visual-verify/`. Screenshot baselines are local and ignored. Reference comparison excludes operating-system window chrome and verifies the listed Windows renderer states; it is not a native macOS test. Native actions remain deliberately simulated in the browser.
 
-Verification for the current and previous imports is recorded with each release. [v0.6.1](upstream-sync-2026-12-03.md#verification) · [v0.5.1](upstream-sync-2026-11-25.md#verification) · [v0.4.0](upstream-sync-2026-11-19.md#verification)
+Verification for the current and previous imports is recorded with each release. [v0.6.2](upstream-sync-2026-12-13.md#verification) · [v0.6.1](upstream-sync-2026-12-03.md#verification) · [v0.5.1](upstream-sync-2026-11-25.md#verification)
 
 ## Maintenance
 

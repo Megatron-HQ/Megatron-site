@@ -30,7 +30,7 @@ The interactive preview runs on session-only sample data in the browser. The pub
 
 - Visitors can explore Skills, Plugins, MCP servers, and all eight Usage panels in Megatron's renderer, pinned in `vendor/megatron/`. A typed adapter in `src/preview/` supplies the isolated iframe with synthetic data and simulates native actions.
 - Collapse the app sidebar to give the main view more room. Hover a section icon to peek at its sidebar. The installed app remembers the preference, and Reset sample restores the preview's pinned layout.
-- The primary install path is the packaged release. On Apple silicon Macs, Homebrew (`megatron-hq/tap/megatron`) comes first. The curl installer (`install.sh`, served only as the `releases/latest/download` asset) installs to `/Applications` or `~/Applications` and updates an existing copy when run again. A browser-downloaded zip requires Open Anyway on first launch because the build is ad-hoc signed and distributed without notarization. 64-bit Windows uses an unsigned per-user installer, so SmartScreen may warn. Running from source (`git clone`, `npm ci`, `npm run dev`) requires macOS or Windows, Node.js 22.x, npm, and Git. Plugin actions also need the `claude` CLI on PATH.
+- The primary install path is the packaged release. On Apple silicon Macs, Homebrew (`megatron-hq/tap/megatron`) comes first. The curl installer (`install.sh`, served only as the `releases/latest/download` asset) installs to `/Applications` or `~/Applications` and updates an existing copy when run again. A browser-downloaded zip requires Open Anyway on first launch because the build is ad-hoc signed and distributed without notarization. 64-bit Windows uses an unsigned per-user installer, so SmartScreen may warn. Running from source (`git clone`, `npm ci`, `npm run dev`) requires macOS or Windows, Node.js 22.x, npm, and Git. Plugin actions, MCP actions, and Resident tax also need access to the `claude` executable.
 - On first launch, a short welcome shows Skills, Plugins, MCP servers, Usage, and folder grants. Replay it from Settings → About. Manage grants in Settings → Claude Code → Project folders, or add a folder from Plugins or MCP. A parent grant includes its descendants and can be narrowed.
 - Installed builds check GitHub for a newer release 10 seconds after launch and every 6 hours. Turn automatic checks off in Settings → Updates. Both platforms download updates from GitHub in the background and install them on Restart to update or quit. Mac copies on 0.2.1 or older need one manual update with `brew upgrade --cask megatron` or the curl command.
 - Megatron reads one Claude Code Folder at a time. It follows `CLAUDE_CONFIG_DIR` or the folder selected in Settings. Each folder has its own index and local usage archive. Project access is granted separately.
@@ -51,7 +51,7 @@ The interactive preview runs on session-only sample data in the browser. The pub
 - Megatron is free and open source under MIT today. Future pricing is undecided: make no commitments either way.
 - Platforms are Apple silicon macOS and 64-bit Windows. On Windows, use a Claude Code installation on Windows itself.
 - Distribution ships as an Apple silicon zip and a 64-bit Windows installer. v0.6.2 was published on December 13, 2026 (UTC). The release workflow updates the Homebrew cask after publishing. [Release](https://github.com/Megatron-HQ/Megatron/releases/tag/v0.6.2) · [Homebrew cask](https://github.com/Megatron-HQ/homebrew-tap/blob/main/Casks/megatron.rb)
-- Never describe the app as making no network requests: it checks github.com for updates, and plugin actions and Resident tax run Claude Code's CLI, which may use the network.
+- Never describe the app as making no network requests: it checks github.com for updates, and plugin actions, MCP actions, and Resident tax run Claude Code's CLI, which may use the network.
 - The vendored renderer is never edited by hand. Updates go through `npm run preview:sync` with recorded provenance.
 - Website measurement is limited to production marketing visits and performance. It collects redacted URLs through Vercel, with browser preview activity excluded from collection.
 
@@ -66,7 +66,7 @@ The interactive preview runs on session-only sample data in the browser. The pub
 
 ## Evidence on Hand
 
-- The interactive preview uses Megatron's v0.6.2 renderer (`c02fa2e`) and a session-only sidebar preference. Sample data covers MCP Add, connection checks, sign-in, folder access, and archived Skill and tool-call analytics. Resident tax asks before running its first sample measurement.
+- The interactive preview uses Megatron's v0.6.2 renderer (`c02fa2e`) and a session-only sidebar preference. Sample data covers MCP Add, connection checks, sign-in, folder access, archived Skill and tool-call analytics, a claude.ai-synced skill, and Claude Code's own skill counter. Resident tax asks before running its first sample measurement.
 - **Open source:** [github.com/Megatron-HQ/Megatron](https://github.com/Megatron-HQ/Megatron) under the MIT license.
 - **App icon:** `public/megatron-icon.png`.
 - **Absent, and must not be invented:** testimonials, customer or company logos, ratings, user or download counts, star counts, benchmarks, savings or performance claims, and press. Figures in the preview and illustrations are samples, not measurements.
