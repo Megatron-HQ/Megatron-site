@@ -2,6 +2,8 @@ import type {
   AppSection,
   ClaudeFolderChoice,
   ClaudeFolderStatus,
+  ContextBudget,
+  MeasuredSkillListing,
   McpActionResult,
   PluginActionInput,
   PluginActionResult,
@@ -43,7 +45,7 @@ import {
   SAMPLE_PARENT,
   SAMPLE_PROJECT,
   SAMPLE_WORKTREE,
-  CONTEXT_LIMIT,
+  SAMPLE_SYNCED_BUCKET_SKILL,
   DAY_MS,
   createSampleState,
   sampleFiles,
@@ -63,7 +65,11 @@ import {
   triggerCounts
 } from './analytics.ts'
 import { buildUsageCalendar, buildUsageDay } from './usage-history.ts'
-import { sampleContextBaseline, sampleRecordedRequest } from './context.ts'
+import {
+  sampleContextBaseline,
+  sampleRecordedRequest,
+  sampleSkillListing
+} from './context.ts'
 import { applyInventoryChange } from './inventory.ts'
 import {
   addSampleMcpServer,
@@ -137,6 +143,7 @@ const STARTUP_SCAN_SCENARIOS = [
   'projects-missing',
   'projects-missing-warning'
 ]
+const STRIPPED_SAMPLE_SKILLS = new Set(['qa-audit', SAMPLE_SYNCED_BUCKET_SKILL])
 
 export interface DemoOptions {
   now?: Date
@@ -185,6 +192,11 @@ export function createDemoApi(options: DemoOptions = {}) {
   }))
   if (options.scenario === 'cost-estimated')
     markNewestPricedSessionEstimated(initial)
+  if (options.scenario === 'models-single-turn') {
+    const event = initial.events.find(({ model }) => model !== '')
+    if (!event) throw new RangeError('The sample has no model activity.')
+    event.model = 'claude-opus-4-6'
+  }
   if (options.scenario === 'activity-partial')
     initial.promptCoverage = 'partial'
   if (options.scenario === 'activity-unavailable') {
@@ -240,6 +252,7 @@ export function createDemoApi(options: DemoOptions = {}) {
   let pendingAction = false
   let mcpCheckConfirmed = false
   let residentTaxConfirmed = false
+  let measuredSkillListing: MeasuredSkillListing | null = null
   let sessionRevision = 0
   let scanActivity: ScanActivity | null = null
   let nextScanId = 0
@@ -361,6 +374,7 @@ export function createDemoApi(options: DemoOptions = {}) {
       saved?.usageLocations ?? reconcileSampleUsageProjects([], state)
     mcp = saved?.mcp ?? createSampleMcpState(now, id !== 'default', emptyMcp)
     activeFolderId = id
+    measuredSkillListing = null
     inventoryOnly = false
     pendingProjectPath = null
     discoveryPending = false
@@ -572,7 +586,7 @@ export function createDemoApi(options: DemoOptions = {}) {
       })
   }
 
-  function contextBudget(skills: SkillRow[]) {
+  function contextBudget(skills: SkillRow[]): ContextBudget {
     const eligible = skills.filter((row) => row.source_type !== 'project')
     const disabled = eligible.filter((row) => row.disabled_reason !== null)
     const userOnly = eligible.filter(
@@ -586,7 +600,21 @@ export function createDemoApi(options: DemoOptions = {}) {
           (row) => row.disabled_reason === null && row.model_invocable === 1
         )
       ),
-      limit: CONTEXT_LIMIT,
+      measured:
+        measuredSkillListing === null
+          ? null
+          : {
+              ...measuredSkillListing,
+              strippedSkillIds: measuredSkillListing.strippedSkillIds.filter(
+                (id) =>
+                  eligible.some(
+                    (skill) =>
+                      skill.id === id &&
+                      skill.disabled_reason === null &&
+                      skill.model_invocable === 1
+                  )
+              )
+            },
       excludedTokens: total(disabled),
       excludedCount: disabled.length,
       userInvocableOnlyTokens: total(userOnly),
@@ -962,15 +990,22 @@ export function createDemoApi(options: DemoOptions = {}) {
     async listProjects() {
       checkScenario('projects')
       if (options.scenario === 'projects-empty') return []
+      const projects = state.projects.filter(({ path }) => projectVisible(path))
       if (options.scenario === 'projects-unavailable')
         return copy(
-          state.projects.map((p) => ({ ...p, status: 'unavailable' as const }))
+          projects.map((project) => ({
+            ...project,
+            status: 'unavailable' as const
+          }))
         )
       if (options.scenario === 'projects-needs-access')
         return copy(
-          state.projects.map((p) => ({ ...p, status: 'needs_access' as const }))
+          projects.map((project) => ({
+            ...project,
+            status: 'needs_access' as const
+          }))
         )
-      return copy(state.projects.filter(({ path }) => projectVisible(path)))
+      return copy(projects)
     },
     async pickAndAddFolders(target) {
       const recorded =
@@ -999,6 +1034,7 @@ export function createDemoApi(options: DemoOptions = {}) {
       return copy(state.hiddenProjects)
     },
     async hideProject(path) {
+      checkScenario('project-hide')
       const recorded = recordedProject(path)
       if (!recorded) throw new RangeError('Unknown sample project.')
       if (!state.hiddenProjects.includes(recorded.path)) {
@@ -1185,11 +1221,19 @@ export function createDemoApi(options: DemoOptions = {}) {
       checkScenario('context')
       const revision = sessionRevision
       if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay))
-      if (revision === sessionRevision)
-        options.onNotice?.(
-          'This is a synthetic /context sample. The preview never runs Claude Code, hooks, or MCP servers.'
-        )
-      if (options.scenario === 'context-unavailable')
+      if (revision !== sessionRevision)
+        return {
+          ok: false as const,
+          error: 'This sample measurement was canceled.'
+        }
+      options.onNotice?.(
+        'This is a synthetic /context sample. The preview never runs Claude Code, hooks, or MCP servers.'
+      )
+      if (
+        options.scenario === 'context-unavailable' ||
+        (options.scenario === 'context-refresh-unavailable' &&
+          measuredSkillListing !== null)
+      )
         return {
           ok: false as const,
           error:
@@ -1201,8 +1245,15 @@ export function createDemoApi(options: DemoOptions = {}) {
           error: "Megatron couldn't read Claude Code's /context output.",
           raw: '## Context Usage\n\nAn illustrative unrecognized output format.'
         }
-      if (revision === sessionRevision) mcp.measuredAt = state.now
-      return sampleContextBaseline(state.now)
+      const strippedSkills =
+        options.scenario === 'context-stripped'
+          ? currentSkills().filter(({ name }) =>
+              STRIPPED_SAMPLE_SKILLS.has(name)
+            )
+          : []
+      mcp.measuredAt = state.now
+      measuredSkillListing = sampleSkillListing(state.now, strippedSkills)
+      return sampleContextBaseline(state.now, strippedSkills)
     },
     getInitialResidentTaxConfirmed: () => residentTaxConfirmed,
     async confirmResidentTax() {
@@ -1466,6 +1517,7 @@ export function createDemoApi(options: DemoOptions = {}) {
       pendingAction = false
       mcpCheckConfirmed = false
       residentTaxConfirmed = false
+      measuredSkillListing = null
       scanActivity = null
       lastScanWasStartup = STARTUP_SCAN_SCENARIOS.includes(
         options.scenario ?? ''

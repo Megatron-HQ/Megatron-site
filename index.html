@@ -199,6 +199,10 @@
                 unused for 30 days get a quiet marker. Skills and plugins stay
                 in sync as files change.
               </p>
+              <p>
+                Check Claude Code’s skill listing with <code>/context</code> to
+                see which skills it lists by name only.
+              </p>
             </div>
             <div class="source-map" aria-label="The three skill sources">
               <div>
@@ -693,7 +697,7 @@
           <div class="release-status">
             <span class="status-dot" aria-hidden="true"></span>
             <div>
-              <strong>Megatron 0.6.2</strong
+              <strong>Megatron 0.6.4</strong
               ><span>For Apple silicon Macs and 64-bit Windows.</span>
             </div>
           </div>
@@ -800,7 +804,7 @@
               <p class="install-download">
                 <a
                   class="button button-lime"
-                  href="https://github.com/Megatron-HQ/Megatron/releases/download/v0.6.2/megatron-0.6.2-setup.exe"
+                  href="https://github.com/Megatron-HQ/Megatron/releases/download/v0.6.4/megatron-0.6.4-setup.exe"
                   aria-describedby="install-exe-step"
                   >Download for Windows<i
                     data-lucide="download"
@@ -832,8 +836,8 @@
                 same pane lets you switch the Claude Code folder Megatron reads.
               </p>
               <p>
-                Plugin and MCP actions and Resident tax also need the
-                <code>claude</code> CLI on your PATH.
+                Plugin and MCP actions and <code>/context</code> checks also
+                need the <code>claude</code> CLI on your PATH.
               </p>
             </div>
           </div>
@@ -996,17 +1000,20 @@
                 Resident tax runs Claude Code’s /context from an empty folder to
                 measure your global baseline, excluding project instructions,
                 skills, and MCP servers. The first measurement starts when you
-                choose Run /context. Megatron remembers that choice. After that,
-                it measures on first open each launch and when you choose
-                Refresh. Deferred tools and the autocompact buffer are shown
-                separately. On context windows larger than 200K tokens, the bar
-                is drawn against a 200K reference so small categories stay
-                visible; totals and percentages still use the full window.
-                Category tables come from /context; other details read the first
-                request of your newest interactive Claude Code 2.1.300+ session
-                on demand, without storing it. Those session details can include
-                project configuration. The website preview uses synthetic
-                examples throughout.
+                choose Run /context in Resident tax or from the token readout in
+                the Skills sidebar. Both views share the result. Skills shows an
+                estimate until it has a measurement, then tells you which skills
+                Claude Code lists by name only. Megatron remembers your
+                approval. Resident tax measures on first open each launch or
+                when you choose Refresh. Deferred tools and the autocompact
+                buffer are shown separately. On context windows larger than 200K
+                tokens, the bar is drawn against a 200K reference so small
+                categories stay visible; totals and percentages still use the
+                full window. Category tables come from /context; other details
+                read the first request of your newest interactive Claude Code
+                2.1.300+ session on demand, without storing it. Those session
+                details can include project configuration. The website preview
+                uses synthetic examples throughout.
               </p>
             </details>
             <details>
@@ -1071,6 +1078,15 @@
                 directories. A grant can include a repository inside one.
                 Megatron lists project skills under the Canonical Checkout and
                 counts worktree sessions toward that checkout’s Usage.
+              </p>
+              <p>
+                To hide a discovered clone or old checkout, right-click its row
+                under Projects in Skills, Plugins, or MCP servers and choose
+                <strong>Hide from Megatron</strong>. Restore it under
+                <strong>Settings → Claude Code → Project folders</strong>.
+                Hiding changes inventory visibility and preserves folder access,
+                files, and Usage history. Use Remove in Manage Folders to revoke
+                a direct grant.
               </p>
             </details>
           </div>

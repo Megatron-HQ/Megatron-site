@@ -369,6 +369,8 @@ The MCP feature link uses the existing scope-pill styling and opens the full inv
 
 Inside the iframe, the desktop renderer uses a 56px rail and a 220px sidebar. The sidebar starts pinned. Collapsing it gives the content sheet more width. Hover the rail's section icons to peek at their sidebars and push the sheet aside. Pin from the rail logo or the visible sidebar. The outer website tabs continue to follow the active section.
 
+The Projects row remains the trigger for selection, hover, and the discovered repository’s context menu. Repositories with a direct grant use the existing Manage Folders control. The Skills budget dot is muted for an estimate, green for an intact measured listing, and red when Claude Code lists some skills by name only. The accompanying label and dialog explain each state.
+
 The guided walkthrough shows the sidebar collapse and pin controls and opens and closes the MCP Add dialog before showing server details. Its cursor and click feedback use the same motion and reduced-motion behavior as the other stops.
 
 ### Signal Eyebrow

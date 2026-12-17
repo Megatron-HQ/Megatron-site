@@ -117,11 +117,54 @@ test('reset suppresses notices from a pending context measurement', async () => 
   assert.equal(typeof api.getContextBaseline, 'function')
   const pending = api.getContextBaseline()
   reset()
-  await pending
+  assert.equal((await pending).ok, false)
+  assert.equal((await api.listSkills()).contextBudget.measured, null)
   assert.equal(notices.length, 0)
   await api.getContextBaseline()
   assert.equal(notices.length, 1)
   assert.match(notices[0], /sample|synthetic/i)
+})
+
+test('the skill budget uses the same sample measurement as Resident tax', async () => {
+  const { api, reset } = await createDemo({ scenario: 'context-stripped' })
+  const before = await api.listSkills()
+  assert.equal(before.contextBudget.measured, null)
+  assert.equal(api.getInitialResidentTaxConfirmed(), false)
+  await api.confirmResidentTax()
+  const result = await api.getContextBaseline()
+  assert.ok(result.ok)
+  const { contextBudget, skills } = await api.listSkills()
+  const listing = result.usage.sections.find(({ title }) => title === 'Skills')!
+  assert.deepEqual(contextBudget.measured, {
+    totalTokens: listing.rows.reduce((sum, row) => sum + (row.tokens ?? 0), 0),
+    builtInTokens: listing.rows.find((row) => row.cells[1] === 'Built-in')!
+      .tokens,
+    strippedSkillIds: skills
+      .filter(({ name }) =>
+        ['qa-audit', 'anthropic-skills:meeting-notes'].includes(name)
+      )
+      .map(({ id }) => id),
+    measuredAt: result.measuredAt
+  })
+  assert.equal(contextBudget.measured?.strippedSkillIds.length, 2)
+  assert.equal(listing.rows.filter((row) => row.cells[2] === '< 20').length, 2)
+  reset()
+  assert.equal(api.getInitialResidentTaxConfirmed(), false)
+  assert.equal((await api.listSkills()).contextBudget.measured, null)
+})
+
+test('refresh failure retains the last skill listing and folder switching clears it', async () => {
+  const { api } = await createDemo({ scenario: 'context-refresh-unavailable' })
+  assert.ok((await api.getContextBaseline()).ok)
+  const measured = (await api.listSkills()).contextBudget.measured
+  assert.ok(measured)
+  assert.equal((await api.getContextBaseline()).ok, false)
+  assert.deepEqual((await api.listSkills()).contextBudget.measured, measured)
+  const alternative = (await api.getClaudeFolder()).options.find(
+    ({ active }) => !active
+  )!
+  assert.equal((await api.chooseClaudeFolder(alternative.id)).outcome, 'chosen')
+  assert.equal((await api.listSkills()).contextBudget.measured, null)
 })
 
 test('missing project scans retain cached projects and distinguish genuine warnings', async () => {
@@ -839,11 +882,48 @@ test('What’s New replays the shipped release without opening over the sample b
   const { api } = await createDemo()
   assert.equal(typeof api.getInitialWhatsNew, 'function')
   assert.deepEqual(api.getInitialWhatsNew().unseen, [])
-  assert.equal(api.getInitialWhatsNew().latest?.version, '0.6.1')
+  assert.equal(api.getInitialWhatsNew().latest?.version, '0.6.4')
   assert.deepEqual(
     api.getInitialWhatsNew().latest?.highlights.map(({ action }) => action),
-    [{ kind: 'section', section: 'skills', anchor: 'sidebar-toggle' }]
+    [{ kind: 'section', section: 'skills' }]
   )
+})
+
+test('hiding a discovered repository changes inventory visibility and preserves grants and Usage', async () => {
+  const { api } = await createDemo()
+  const grants = await api.listAllowedPaths()
+  const history = await api.getUsageOverview()
+  const before = await api.listSkills()
+  assert.ok(
+    before.skills.some(({ project_root }) => project_root === SAMPLE_PROJECT)
+  )
+  assert.deepEqual(await api.hideProject(SAMPLE_PROJECT), [SAMPLE_PROJECT])
+  assert.ok(
+    !(await api.listProjects()).some(({ path }) => path === SAMPLE_PROJECT)
+  )
+  assert.ok(
+    !(await api.listSkills()).skills.some(
+      ({ project_root }) => project_root === SAMPLE_PROJECT
+    )
+  )
+  assert.ok(
+    !(await api.listPlugins()).some(({ installs }) =>
+      installs.some(({ project_path }) => project_path === SAMPLE_PROJECT)
+    )
+  )
+  assert.ok(
+    !(await api.listMcpServers()).servers.some(({ projectPaths }) =>
+      projectPaths.includes(SAMPLE_PROJECT)
+    )
+  )
+  assert.deepEqual(await api.listAllowedPaths(), grants)
+  assert.deepEqual(await api.getUsageOverview(), history)
+  await assert.rejects(
+    api.hideProject(`${SAMPLE_PROJECT}\\unknown`),
+    /Unknown sample project/
+  )
+  assert.deepEqual(await api.showProject(SAMPLE_PROJECT), [])
+  assert.deepEqual((await api.listSkills()).skills, before.skills)
 })
 
 test('targeted folder picking grants the requested project and shows it again if hidden', async () => {

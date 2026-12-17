@@ -2,12 +2,14 @@ import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { openSettings, preparePreview, selectPanel } from './preview.mjs'
 import { openWhatsNew } from './preview-v030.mjs'
+import { waitForFocus } from './interactions.mjs'
 
 // Megatron 0.2.0 additions exercised through the embedded renderer: Settings
 // updates and welcome replay, stale-skill markers, plugin contents, folder
 // narrowing, and the Resident tax bar scale.
 const STALE_TOOLTIP = 'Not run in the last 30 days of recorded sessions.'
 const STALE_SKILLS = ['qa-audit', 'data-report', 'security-review']
+const RESIDENT_SCALE = 'Bar shows the first 200K of 1M'
 
 async function activate(control) {
   await control.focus()
@@ -42,7 +44,7 @@ async function verifyUpdatesAndWelcome(app, page, directory) {
   await settings.screenshot({ path: join(directory, 'settings-updates.png') })
 
   await settings.getByRole('tab', { name: 'About', exact: true }).press('Enter')
-  await settings.getByText('v0.6.2', { exact: true }).waitFor()
+  await settings.getByText('v0.6.4', { exact: true }).waitFor()
   await activate(
     settings.getByRole('button', { name: 'Show welcome', exact: true })
   )
@@ -68,11 +70,15 @@ async function verifyUpdatesAndWelcome(app, page, directory) {
   await welcome.waitFor({ state: 'hidden' })
 }
 
-export async function verifySidebarWhatsNew(app) {
+export async function verifySidebarWhatsNew(page, baseUrl) {
+  const url = new URL(baseUrl)
+  url.searchParams.set('scenario', 'whats-new-0.6.1')
+  await page.goto(url.href)
+  const app = await preparePreview(page)
   await app
     .getByRole('button', { name: 'Collapse sidebar', exact: true })
     .click()
-  const news = await openWhatsNew(app)
+  const news = app.getByRole('region', { name: "What's new in Megatron" })
   await news.getByText('Collapse the sidebar', { exact: true }).waitFor()
   await news
     .getByRole('button', { name: 'Show me', exact: true })
@@ -88,6 +94,175 @@ export async function verifySidebarWhatsNew(app) {
   await app
     .getByRole('button', { name: 'Pin sidebar', exact: true })
     .press('Enter')
+}
+
+export async function openSkillBudget(app) {
+  await app
+    .getByRole('button', { name: /^[\d,.]+(?: EST\.|K)? tokens$/ })
+    .click()
+  const dialog = app.getByRole('dialog')
+  await dialog.getByText('What this number means?', { exact: true }).waitFor()
+  return dialog
+}
+
+export async function sampleWebRepository(app) {
+  const row = app.getByRole('button', { name: /^web-app(?:\s+\d+)?$/ })
+  const expand = app.getByRole('button', {
+    name: 'Expand Dev repositories',
+    exact: true
+  })
+  await expand.or(row).first().waitFor()
+  if (await expand.isVisible()) await expand.click()
+  await row.waitFor()
+  return row
+}
+
+async function verifySharedBudget(page, baseUrl) {
+  for (const scenario of [
+    'context-stripped',
+    'context-refresh-unavailable',
+    'context-unavailable'
+  ]) {
+    const url = new URL(baseUrl)
+    url.searchParams.set('scenario', scenario)
+    await page.goto(url.href)
+    const app = await preparePreview(page)
+    let dialog
+    if (scenario === 'context-refresh-unavailable') {
+      await selectPanel(app, 'Resident tax')
+      await app.getByText(RESIDENT_SCALE, { exact: true }).waitFor()
+      await app
+        .getByRole('button', { name: 'Skills', exact: true })
+        .first()
+        .click()
+      dialog = await openSkillBudget(app)
+      await dialog
+        .getByText('All descriptions are intact', { exact: true })
+        .waitFor()
+      await dialog
+        .getByRole('button', { name: 'Check again', exact: true })
+        .click()
+      await dialog.getByText(/simulated measurement failure/).waitFor()
+      await dialog
+        .getByText('All descriptions are intact', { exact: true })
+        .waitFor()
+      continue
+    }
+
+    dialog = await openSkillBudget(app)
+    await dialog.getByText('Not measured yet', { exact: true }).waitFor()
+    await dialog
+      .getByRole('button', { name: 'Run /context', exact: true })
+      .press('Enter')
+    if (scenario === 'context-unavailable') {
+      await dialog.getByText(/simulated measurement failure/).waitFor()
+      await dialog.getByText('Not measured yet', { exact: true }).waitFor()
+      continue
+    }
+    await dialog
+      .getByText('2 skills listed by name only', { exact: true })
+      .waitFor()
+    await dialog
+      .getByRole('button', { name: /^qa-audit/ })
+      .first()
+      .click()
+    await app.getByRole('button', { name: 'View files', exact: true }).waitFor()
+    await selectPanel(app, 'Resident tax', { measure: false })
+    await app.getByRole('button', { name: 'Refresh', exact: true }).waitFor()
+    await app.getByText(RESIDENT_SCALE, { exact: true }).waitFor()
+    await app.getByRole('button', { name: 'Refresh', exact: true }).click()
+    await app.getByText(RESIDENT_SCALE, { exact: true }).waitFor()
+    await page
+      .getByRole('button', { name: 'Reset sample', exact: true })
+      .click()
+    const fresh = await openSkillBudget(await preparePreview(page))
+    await fresh
+      .getByRole('button', { name: 'Run /context', exact: true })
+      .waitFor()
+  }
+}
+
+async function verifyProjectHiding(page, app) {
+  for (const section of ['Skills', 'Plugins', 'MCP servers']) {
+    await app
+      .getByRole('button', { name: section, exact: true })
+      .first()
+      .click()
+    const row = await sampleWebRepository(app)
+    const menu = app.getByRole('menu')
+    if (section === 'Skills') {
+      await page
+        .getByRole('button', { name: 'Expand preview', exact: true })
+        .click()
+      await row.press('Shift+F10')
+      await menu.waitFor()
+      await page.keyboard.press('Escape')
+      await menu.waitFor({ state: 'hidden' })
+      await page
+        .getByRole('button', { name: 'Close preview', exact: true })
+        .waitFor()
+      await row.focus()
+      await page.keyboard.press('Escape')
+      await page
+        .getByRole('button', { name: 'Expand preview', exact: true })
+        .waitFor()
+    }
+    await row.click()
+    await row.click({ button: 'right' })
+    await menu.getByRole('menuitem', { name: 'Hide from Megatron' }).click()
+    await row.waitFor({ state: 'hidden' })
+    await app
+      .getByText(/Hid web-app\. Show it again/)
+      .last()
+      .waitFor()
+    const settings = await openSettings(app, 'Claude Code')
+    await settings
+      .getByRole('button', { name: 'Revoke access to Dev', exact: true })
+      .waitFor()
+    await settings
+      .getByRole('list', { name: 'Hidden folders', exact: true })
+      .getByRole('button', { name: /^Show .*web-app$/ })
+      .click()
+    await settings
+      .getByRole('button', { name: 'Close', exact: true })
+      .press('Enter')
+    await sampleWebRepository(app)
+  }
+}
+
+async function verifySingleTurnModel(page, baseUrl) {
+  const url = new URL(baseUrl)
+  url.searchParams.set('scenario', 'models-single-turn')
+  await page.goto(url.href)
+  const app = await preparePreview(page)
+  await selectPanel(app, 'Models')
+  const turns = app.getByRole('img', { name: /\bturns? ·/ })
+  const single = app.getByRole('img', { name: /\b1 turn ·/ })
+  await single.waitFor()
+  const segments = await turns.all()
+  await segments[0].focus()
+  for (const segment of segments.slice(1)) {
+    await page.keyboard.press('Tab')
+    await waitForFocus(segment)
+  }
+  await page.keyboard.press('Tab')
+  await waitForFocus(app.locator('tbody button[aria-pressed]').first())
+}
+
+export async function verifyMegatron064(page, baseUrl) {
+  await verifySharedBudget(page, baseUrl)
+  await page.goto(baseUrl)
+  const app = await preparePreview(page)
+  const news = await openWhatsNew(app)
+  await news
+    .getByText('Hide clones and old checkouts', { exact: true })
+    .waitFor()
+  await news
+    .getByRole('button', { name: 'Show me', exact: true })
+    .press('Enter')
+  await news.waitFor({ state: 'hidden' })
+  await verifyProjectHiding(page, app)
+  await verifySingleTurnModel(page, baseUrl)
 }
 
 async function verifyStaleSkills(app) {
@@ -237,9 +412,7 @@ async function verifyEstimatedCost(page, baseUrl) {
 
 async function verifyResidentScale(app) {
   await selectPanel(app, 'Resident tax')
-  await app
-    .getByText('Bar shows the first 200K of 1M', { exact: true })
-    .waitFor()
+  await app.getByText(RESIDENT_SCALE, { exact: true }).waitFor()
 }
 
 export async function verifyReleaseFeatures(page, baseUrl, directory) {

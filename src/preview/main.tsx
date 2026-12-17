@@ -14,6 +14,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import App from '../../vendor/megatron/src/renderer/src/App'
 import { createProjectLabelResolver } from '../../vendor/megatron/src/renderer/src/lib/project-tree'
 import { ProjectLabelContext } from '../../vendor/megatron/src/renderer/src/lib/use-project-label'
+import { contextBaselineQuery } from '../../vendor/megatron/src/renderer/src/lib/context-baseline'
 import { parsePreviewThemeMessage, type InventoryChange } from './protocol.ts'
 import { sendPreviewMessage } from './navigation.ts'
 import { UsageSample } from './usage-sample.tsx'
@@ -95,7 +96,19 @@ function Preview() {
         sendPreviewMessage({ type: 'megatron-preview:inventory-finished' })
       }
     }
+    let switchingFolders = false
+    const unsubscribeFolder = demo.api.onClaudeFolderState(({ state }) => {
+      const filter = { queryKey: contextBaselineQuery.queryKey }
+      if (state === 'switching') {
+        switchingFolders = true
+        void queryClient.cancelQueries(filter)
+      } else if (state === 'ok' && switchingFolders) {
+        switchingFolders = false
+        void queryClient.resetQueries(filter)
+      }
+    })
     const reset = () => {
+      switchingFolders = false
       demo.reset()
       queryClient.clear()
       document.documentElement.classList.remove('dark')
@@ -118,6 +131,7 @@ function Preview() {
     }
     document.addEventListener('focusin', revealFocus)
     return () => {
+      unsubscribeFolder()
       window.removeEventListener('megatron-preview:reset', reset)
       window.removeEventListener(
         'megatron-preview:inventory-change',

@@ -1,6 +1,10 @@
 import { focusForTooltip } from '../../../scripts/qa/interactions.mjs'
 import { openAnalyticsView } from '../../../scripts/qa/analytics-deck.mjs'
 import {
+  openSkillBudget,
+  sampleWebRepository
+} from '../../../scripts/qa/release-features.mjs'
+import {
   openMcpAddDialog,
   openMcpCheckDialog,
   openMcpInventory,
@@ -122,11 +126,40 @@ export const scenarios = [
     await app.getByRole('dialog').getByLabel('Search activity').waitFor()
   }),
   sample('product-demo-budget', 'demo-skills', async (app) => {
-    await app.getByRole('button', { name: /EST\. tokens/ }).click()
-    await app
-      .getByRole('dialog')
-      .getByText('What this number means?', { exact: true })
+    const dialog = await openSkillBudget(app)
+    await dialog.getByText('Not measured yet', { exact: true }).waitFor()
+  }),
+  sample('product-demo-budget-intact', 'demo-skills', async (app) => {
+    const dialog = await openSkillBudget(app)
+    await dialog
+      .getByRole('button', { name: 'Run /context', exact: true })
+      .click()
+    await dialog
+      .getByText('All descriptions are intact', { exact: true })
       .waitFor()
+  }),
+  {
+    name: 'product-demo-budget-stripped',
+    screen: 'demo-skills',
+    async run(page) {
+      const url = new URL(page.url())
+      url.searchParams.set('scenario', 'context-stripped')
+      await page.goto(url.href)
+      await product(page, async (app) => {
+        const dialog = await openSkillBudget(app)
+        await dialog
+          .getByRole('button', { name: 'Run /context', exact: true })
+          .click()
+        await dialog
+          .getByText('2 skills listed by name only', { exact: true })
+          .waitFor()
+      })
+    }
+  },
+  sample('product-demo-project-hide-menu', 'demo-skills', async (app) => {
+    const repository = await sampleWebRepository(app)
+    await repository.click({ button: 'right' })
+    await app.getByRole('menuitem', { name: 'Hide from Megatron' }).waitFor()
   }),
   sample('product-demo-settings-dark', 'demo-skills', async (app) => {
     await app.getByRole('button', { name: 'Settings', exact: true }).click()

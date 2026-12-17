@@ -2,6 +2,15 @@ import assert from 'node:assert/strict'
 import { previewFrame } from './preview.mjs'
 import { waitForFocus } from './interactions.mjs'
 
+export async function waitForFeatureDestination(page) {
+  await page.waitForFunction(() => {
+    const bounds = document
+      .querySelector('#product-demo')
+      .getBoundingClientRect()
+    return bounds.top >= 80 && bounds.top <= 120
+  })
+}
+
 export async function verifyFeatureLinks(page) {
   const app = previewFrame(page)
   const links = page.locator('[data-preview-link]')
@@ -32,12 +41,7 @@ export async function verifyFeatureLinks(page) {
     )
     await link.click()
     await app.locator(`h2[title="${heading}"]`).waitFor()
-    await page.waitForFunction(() => {
-      const bounds = document
-        .querySelector('#product-demo')
-        .getBoundingClientRect()
-      return bounds.top >= 80 && bounds.top <= 120
-    })
+    await waitForFeatureDestination(page)
     assert.equal(
       await page
         .locator(`[data-preview-section="${section}"]`)

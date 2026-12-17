@@ -4,7 +4,7 @@ The website embeds Megatron's React renderer. Skills, Plugins, MCP servers, all 
 
 ## Renderer authority
 
-- The v0.6.2 snapshot pins app revision `c02fa2e709a94c8c857400c40d0d20ea450adb77`. The manifest records the shared API, project identity, release catalog, rail logo, license, and renderer source hashes.
+- The v0.6.4 snapshot pins app revision `09e21aa11debc1ca7eb3a676f58256974c5fabaf`. The manifest records the shared API, project identity, release catalog, rail logo, license, and renderer source hashes.
 - The integration patches scope Tailwind discovery, connect trusted host navigation, protect focus in the three inventories, restore focus when repinning with reduced motion, and make the project identity and What's New helpers usable by Node tests.
 - `src/preview/runtime.ts` installs `window.api` before any app module evaluates, as the desktop preload does. Since 0.2.0 the onboarding dialog reads `window.api.platform` at import time.
 - 0.2.0 sample behavior: the updater reports `unsupported`, so Check now stays disabled while the automatic-check switch works for the session; the first-run welcome stays closed on load and opens from Settings → Show welcome (or `?scenario=onboarding`); the sample home is `C:\Users\demo`, outside every sample project, so folder suggestions appear; stale-skill markers, plugin contents, and non-overlapping grants follow the desktop rules over sample data.
@@ -17,7 +17,11 @@ The website embeds Megatron's React renderer. Skills, Plugins, MCP servers, all 
 
 The preview retains an 860px minimum client width and scales the desktop layout at narrower website widths. The expanded view uses the same session and supports keyboard focus and Escape. The verification suite checks horizontal overflow, navigation, installation copying, FAQ controls, and reduced motion.
 
-The sidebar, introduced in v0.6.1, starts pinned. The renderer handles the collapse and pin controls, shortcut, section peeks, and focus restoration. The adapter keeps the preference in sample state, so it follows the iframe into the expanded view and resets with the rest of the sample. Settings → About shows v0.6.2 and replays the v0.6.1 sidebar highlight, the latest authored What's New entry, and briefly opens the collapsed sidebar for its spotlight.
+The sidebar starts pinned. The renderer handles collapse, pin, keyboard shortcuts, section peeks, and focus restoration. The preference follows the iframe into expanded view and resets with the sample. Settings → About shows v0.6.4 and replays Hide projects. Historical scenarios cover the v0.6.3 skill listing and the v0.6.1 sidebar spotlight.
+
+The Skills token readout starts with an estimate. An approved sample `/context` run from Skills or Resident tax supplies a shared measurement with a built-in share and any descriptions stripped. Test scenarios cover intact and stripped listings and failed measurement or refresh. The measurement is session-only, and Reset sample clears both the measurement and consent.
+
+In all three inventory sidebars, discovered repository rows offer Hide from Megatron. Hiding updates Skills, Plugins, and MCP inventory and preserves grants and Usage history. Settings → Claude Code → Project folders restores a hidden repository. Directly granted folders use Remove in Manage Folders.
 
 The v0.6.2 sample follows the desktop's skill attribution. A use whose recorded skill folder matches a listed skill belongs to that skill before any name rule applies, so an archived session started in `C:\Dev` credits `web-app:code-review` to the shadowed project `code-review`. Inventory counts, history, detail, invocation records, and Usage → Skills share one ownership rule in `src/preview/analytics.ts`. A claude.ai sync bucket under `~/.claude/skills/synced/` adds `anthropic-skills:meeting-notes`. The sample mirrors Claude Code's own lifetime counter for a few skill names. As on desktop, the counter speaks only for a uniquely named row, appears only where the sample has no recorded use, never adds to the sample's count, and keeps a recently used skill off the stale list. Full rescans report `scanClaudeSkillUsage`; watcher refreshes do not. See the [v0.6.2 sync record](upstream-sync-2026-12-13.md).
 
@@ -108,7 +112,7 @@ See the [detailed upstream review](upstream-sync-2026-11-04.md) for this run's e
 
 Local evidence lives in `.qa/app-reference/`, `.qa/results.json`, and `.visual-verify/`. Screenshot baselines are local and ignored. Reference comparison excludes operating-system window chrome and verifies the listed Windows renderer states; it is not a native macOS test. Native actions remain deliberately simulated in the browser.
 
-Verification for the current and previous imports is recorded with each release. [v0.6.2](upstream-sync-2026-12-13.md#verification) · [v0.6.1](upstream-sync-2026-12-03.md#verification) · [v0.5.1](upstream-sync-2026-11-25.md#verification)
+Verification for the current and previous imports is recorded with each release. [v0.6.4](upstream-sync-2026-12-16.md#verification) · [v0.6.2](upstream-sync-2026-12-13.md#verification) · [v0.6.1](upstream-sync-2026-12-03.md#verification)
 
 ## Maintenance
 

@@ -3,12 +3,13 @@ import { Blocks, ChevronRight, Globe, List } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ContextBudgetDialog } from '@/components/ContextBudgetDialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { budgetStatus } from '@/lib/context-budget'
+import { budgetStatus, type ContextBudgetStatus } from '@/lib/context-budget'
 import { useElementGlideHighlight } from '@/lib/use-glide-highlight'
 import { cn } from '@/lib/utils'
 import { getPluginBareName } from '@/lib/source-name'
 import { projectRootForSkill, type SourceFilter } from '@/lib/source-filter'
 import type { AllowedPathRow, ContextBudget, ProjectFolder, SkillRow } from '../../../shared/ipc'
+import { formatTokenCount } from '../../../shared/token-format'
 
 import { ProjectNavigation } from '@/components/ProjectNavigation'
 import { buildProjectTree, snapProjectSelection } from '@/lib/project-tree'
@@ -26,6 +27,7 @@ interface SidebarProps {
   home: string
   expandedProjects: Set<string>
   setExpandedProjects: Dispatch<SetStateAction<Set<string>>>
+  onHideProject?: (path: string) => void
 }
 
 interface PluginSidebarItem {
@@ -45,7 +47,8 @@ export function Sidebar({
   projectCatalog,
   home,
   expandedProjects,
-  setExpandedProjects
+  setExpandedProjects,
+  onHideProject
 }: SidebarProps): React.JSX.Element {
   const [pluginExpanded, setPluginExpanded] = useState(false)
   const { containerRef, highlightRect, onItemHover, onMouseLeave, transition } =
@@ -179,6 +182,7 @@ export function Sidebar({
             }
             onItemHover={onItemHover}
             emptyLabel="without skills"
+            onHide={onHideProject}
           />
 
           <div className="flex flex-col">
@@ -288,6 +292,12 @@ export function Sidebar({
   )
 }
 
+const BUDGET_STATUS_LABEL: Record<ContextBudgetStatus, string> = {
+  stripped: 'Some descriptions stripped',
+  intact: 'All descriptions intact',
+  unmeasured: 'Not measured yet'
+}
+
 function ContextBudgetReadout({
   budget,
   skills,
@@ -303,8 +313,11 @@ function ContextBudgetReadout({
 }): React.JSX.Element {
   const [dialogOpen, setDialogOpen] = useState(false)
   const status = budgetStatus(budget)
-  const statusLabel =
-    status === 'over' ? 'Over budget' : status === 'warning' ? 'Approaching budget' : 'Under budget'
+  const statusLabel = BUDGET_STATUS_LABEL[status]
+  const tokensLabel =
+    budget.measured === null
+      ? `${budget.used.toLocaleString()} EST. tokens`
+      : `${formatTokenCount(budget.measured.totalTokens)} tokens`
 
   return (
     <div className="border-t border-border p-2">
@@ -319,13 +332,13 @@ function ContextBudgetReadout({
               aria-hidden="true"
               className={cn(
                 'size-1.5 shrink-0 rounded-full',
-                status === 'over' && 'bg-destructive',
-                status === 'warning' && 'bg-warning',
-                status === 'ok' && 'bg-success'
+                status === 'stripped' && 'bg-destructive',
+                status === 'intact' && 'bg-success',
+                status === 'unmeasured' && 'bg-muted-foreground'
               )}
             />
             <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
-              {budget.used.toLocaleString()} EST. tokens
+              {tokensLabel}
             </span>
           </button>
         </TooltipTrigger>

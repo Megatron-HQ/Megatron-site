@@ -18,6 +18,7 @@ import {
   verifyPreviewSettings
 } from './preview-settings.mjs'
 import {
+  verifyMegatron064,
   verifyReleaseFeatures,
   verifySidebarWhatsNew
 } from './release-features.mjs'
@@ -42,7 +43,7 @@ import {
 
 const baseUrl = process.env.MEGATRON_TEST_URL || 'http://127.0.0.1:5173/'
 const windowsInstallerUrl =
-  'https://github.com/Megatron-HQ/Megatron/releases/download/v0.6.2/megatron-0.6.2-setup.exe'
+  'https://github.com/Megatron-HQ/Megatron/releases/download/v0.6.4/megatron-0.6.4-setup.exe'
 const directory = join(resolve(import.meta.dirname, '../..'), '.qa')
 await mkdir(directory, { recursive: true })
 const browser = await launchBrowser()
@@ -106,8 +107,8 @@ try {
   await verifyFolderAccessAndWelcome(page, baseUrl)
   await checkOverflow(page, 1440)
   await verifyReleaseFeatures(page, baseUrl, join(directory, 'release'))
-  await page.goto(baseUrl)
-  await verifySidebarWhatsNew(await preparePreview(page))
+  await verifyMegatron064(page, baseUrl)
+  await verifySidebarWhatsNew(page, baseUrl)
   await verifyMegatron030(page, baseUrl)
   await verifyHistoricalWhatsNew(page, baseUrl)
   await checkOverflow(page, 1440)
@@ -119,7 +120,7 @@ try {
   await page.goto(baseUrl)
   await verifyMcpAddAndSignIn(await preparePreview(page))
   results.push(
-    'Megatron 0.6.2 About and the v0.6.1 sidebar spotlight passed, along with the historical MCP highlights, inventory, folder access, and four-area welcome.'
+    'Megatron 0.6.4 About, shared Skills and Resident tax checks, project hiding and restoration, single-turn Models navigation, and historical release highlights passed.'
   )
   results.push(
     'Megatron 0.3.0: daily and hourly token details, keyboard focus, Claude Code Folder switching and recovery, linked skills and scan warnings passed.'
@@ -165,7 +166,7 @@ try {
   assert.ok(await windowsPanel.isVisible())
   assert.equal(
     await page.locator('.release-status strong').textContent(),
-    'Megatron 0.6.2'
+    'Megatron 0.6.4'
   )
   assert.equal(
     await windowsPanel

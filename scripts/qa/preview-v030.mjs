@@ -28,6 +28,7 @@ export async function openWhatsNew(app) {
 export async function verifyHistoricalWhatsNew(page, baseUrl) {
   const url = new URL(baseUrl)
   for (const [release, index, destination, title] of [
+    ['0.6.3', 0, 'skills', 'See which skills Claude Code lists by name only'],
     ['0.5.0', 0, 'skills', "Uses outlive Claude Code's cleanup"],
     ['0.5.0', 1, 'mcp', "Spot MCP servers that can't start"],
     ['0.5.0', 2, 'mcp', 'Add MCP servers in Megatron'],

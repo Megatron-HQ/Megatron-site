@@ -1,12 +1,39 @@
 import type {
   ContextBaselineResult,
-  RecordedRequest
+  MeasuredSkillListing,
+  RecordedRequest,
+  SkillRow
 } from '../../vendor/megatron/src/shared/ipc'
 import { SAMPLE_PROJECT, windowsPath } from './fixtures.ts'
 
+const SKILL_LISTING_TOKENS = 10_000
+const BUILT_IN_SKILL_TOKENS = 2_500
+const SAMPLE_REVIEW_TOKENS = 3_800
+const STRIPPED_NAME_TOKENS = 10
+type ListingSkill = Pick<SkillRow, 'id' | 'name' | 'is_synced'>
+
+export function sampleSkillListing(
+  measuredAt: string,
+  strippedSkills: ListingSkill[]
+): MeasuredSkillListing {
+  return {
+    totalTokens: SKILL_LISTING_TOKENS,
+    builtInTokens: BUILT_IN_SKILL_TOKENS,
+    strippedSkillIds: strippedSkills.map(({ id }) => id),
+    measuredAt
+  }
+}
+
 export function sampleContextBaseline(
-  measuredAt: string
+  measuredAt: string,
+  strippedSkills: ListingSkill[] = []
 ): ContextBaselineResult {
+  const designTokens =
+    SKILL_LISTING_TOKENS -
+    BUILT_IN_SKILL_TOKENS -
+    SAMPLE_REVIEW_TOKENS -
+    strippedSkills.length * STRIPPED_NAME_TOKENS
+
   return {
     ok: true,
     measuredAt,
@@ -33,7 +60,12 @@ export function sampleContextBaseline(
         },
         { name: 'Custom agents', display: '600', tokens: 600, group: 'used' },
         { name: 'Memory files', display: '1.5k', tokens: 1500, group: 'used' },
-        { name: 'Skills', display: '10k', tokens: 10000, group: 'used' },
+        {
+          name: 'Skills',
+          display: '10k',
+          tokens: SKILL_LISTING_TOKENS,
+          group: 'used'
+        },
         { name: 'Messages', display: '1.9k', tokens: 1900, group: 'used' },
         {
           name: 'MCP tools (deferred)',
@@ -104,11 +136,30 @@ export function sampleContextBaseline(
           title: 'Skills',
           columns: ['Skill', 'Source', 'Tokens'],
           rows: [
-            { cells: ['sample-review', 'User', '~3.8k'], tokens: 3800 },
             {
-              cells: ['sample-design', 'Plugin (sample)', '~6.2k'],
-              tokens: 6200
-            }
+              cells: ['sample-review', 'User', '~3.8k'],
+              tokens: SAMPLE_REVIEW_TOKENS
+            },
+            {
+              cells: [
+                'sample-design',
+                'Plugin (sample)',
+                `~${designTokens / 1000}k`
+              ],
+              tokens: designTokens
+            },
+            {
+              cells: ['built-in skills', 'Built-in', '~2.5k'],
+              tokens: BUILT_IN_SKILL_TOKENS
+            },
+            ...strippedSkills.map(({ name, is_synced }) => ({
+              cells: [
+                is_synced === 1 ? name.slice(name.lastIndexOf(':') + 1) : name,
+                is_synced === 1 ? 'Synced' : 'User',
+                '< 20'
+              ],
+              tokens: STRIPPED_NAME_TOKENS
+            }))
           ]
         }
       ]

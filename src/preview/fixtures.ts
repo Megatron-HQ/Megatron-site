@@ -119,7 +119,6 @@ const SAMPLE_SYNCED_BUCKET_SKILL_PATH = windowsPath(
 )
 const PLUGIN_CACHE_ROOT = windowsPath(USER_CLAUDE_ROOT, 'plugins', 'cache')
 const TOKEN_ONLY_SAMPLE_OUTPUT = 9000
-export const CONTEXT_LIMIT = 2666
 export const HOUR_MS = 60 * 60 * 1000
 export const DAY_MS = 24 * HOUR_MS
 const SAMPLE_TRANSCRIPT_COVERAGE_DAYS = 45

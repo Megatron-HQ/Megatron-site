@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { preparePreview, simulateInventoryChange } from './preview.mjs'
 import { waitForFocus } from './interactions.mjs'
+import { waitForFeatureDestination } from './feature-links.mjs'
 
 function walkthroughControls(page) {
   return {
@@ -201,7 +202,12 @@ export async function verifyWalkthrough(page) {
   await app.locator('h2[title="User Plugins"]').waitFor()
   await waitForFocus(pluginsTab)
   await replay.waitFor()
-  await app.locator('tbody tr').first().click()
+  await waitForFeatureDestination(page)
+  await app
+    .locator('tbody tr')
+    .filter({ hasText: 'frontend' })
+    .filter({ hasText: 'team-tools' })
+    .click()
   await app.getByRole('button', { name: 'Back to plugins' }).waitFor()
 }
 

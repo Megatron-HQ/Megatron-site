@@ -28,6 +28,7 @@ import {
   openTokenDetails,
   openWhatsNew
 } from './preview-v030.mjs'
+import { openSkillBudget, sampleWebRepository } from './release-features.mjs'
 
 const root = resolve(import.meta.dirname, '../..')
 const appRoot = process.argv[2] && resolve(process.argv[2])
@@ -71,7 +72,8 @@ await writeFile(
   join(directory, 'install-api.ts'),
   `
 import { createDemoApi } from '${browserImport(join(root, 'src/preview/api.ts'))}'
-window.api = createDemoApi({now:new Date('2026-10-09T12:00:00.000Z')}).api
+const scenario = new URLSearchParams(window.location.search).get('scenario')
+window.api = createDemoApi({now:new Date('2026-10-09T12:00:00.000Z'), scenario:scenario ?? undefined}).api
 `
 )
 await writeFile(
@@ -267,12 +269,29 @@ const scenes = [
       await page.getByRole('tree', { name: 'Skill files' }).waitFor()
     }
   ],
-  [
-    'budget',
+  ['budget', openSkillBudget],
+  ...[
+    ['budget-intact', undefined, 'All descriptions are intact'],
+    ['budget-stripped', 'context-stripped', '2 skills listed by name only']
+  ].map(([name, scenario, verdict]) => [
+    name,
     async (page) => {
-      await page.getByRole('button', { name: /EST\. tokens/ }).click()
-      await page.getByRole('dialog').waitFor()
-    }
+      const dialog = await openSkillBudget(page)
+      await dialog
+        .getByRole('button', { name: 'Run /context', exact: true })
+        .click()
+      await dialog.getByText(verdict, { exact: true }).waitFor()
+    },
+    { scenario }
+  ]),
+  [
+    'project-hide-menu',
+    async (page) => {
+      const repository = await sampleWebRepository(page)
+      await repository.click({ button: 'right' })
+      await page.getByRole('menuitem', { name: 'Hide from Megatron' }).waitFor()
+    },
+    { keepPointer: true }
   ],
   [
     'plugins',
@@ -573,11 +592,20 @@ try {
       size
     )
     await sitePage.setViewportSize(size)
-    for (const [name, activate, { keepPointer = false } = {}] of scenes) {
-      await nativePage.goto(address(referenceServer))
-      await sitePage.goto(
-        `${address(siteServer)}preview/index.html?clock=2026-10-09T12%3A00%3A00.000Z`
-      )
+    for (const [
+      name,
+      activate,
+      { keepPointer = false, scenario } = {}
+    ] of scenes) {
+      const nativeUrl = new URL(address(referenceServer))
+      const siteUrl = new URL('preview/index.html', address(siteServer))
+      siteUrl.searchParams.set('clock', '2026-10-09T12:00:00.000Z')
+      if (scenario) {
+        nativeUrl.searchParams.set('scenario', scenario)
+        siteUrl.searchParams.set('scenario', scenario)
+      }
+      await nativePage.goto(nativeUrl.href)
+      await sitePage.goto(siteUrl.href)
       for (const page of [nativePage, sitePage]) {
         await page
           .getByRole('button', { name: 'Search skills', exact: false })
