@@ -194,10 +194,14 @@ async function verifyProjectHiding(page, app) {
       await page
         .getByRole('button', { name: 'Expand preview', exact: true })
         .click()
-      await row.press('Shift+F10')
-      await menu.waitFor()
-      await page.keyboard.press('Escape')
-      await menu.waitFor({ state: 'hidden' })
+      for (const shortcut of ['Shift+F10', 'ContextMenu']) {
+        await row.press(shortcut)
+        await menu
+          .getByRole('menuitem', { name: 'Hide from Megatron' })
+          .waitFor()
+        await page.keyboard.press('Escape')
+        await menu.waitFor({ state: 'hidden' })
+      }
       await page
         .getByRole('button', { name: 'Close preview', exact: true })
         .waitFor()

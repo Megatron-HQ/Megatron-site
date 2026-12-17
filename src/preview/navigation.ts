@@ -12,6 +12,31 @@ export function sendPreviewMessage(message: Record<string, unknown>): void {
     window.parent.postMessage(message, window.location.origin)
 }
 
+// macOS Chromium leaves these keys to the page instead of opening a row's context menu.
+function openKeyboardContextMenu(event: KeyboardEvent): void {
+  const opensMenu =
+    event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)
+  if (
+    !opensMenu ||
+    event.defaultPrevented ||
+    !(event.target instanceof Element)
+  )
+    return
+  const trigger = event.target.closest('[data-slot="context-menu-trigger"]')
+  if (!trigger) return
+  event.preventDefault()
+  if (event.repeat) return
+  const { left, bottom } = trigger.getBoundingClientRect()
+  trigger.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: left,
+      clientY: bottom
+    })
+  )
+}
+
 /** Tells the host about an Escape the app did not use, so it can collapse its own chrome. */
 export function forwardUnhandledEscape(): () => void {
   function forwardEscape(event: KeyboardEvent): void {
@@ -21,7 +46,7 @@ export function forwardUnhandledEscape(): () => void {
     )
     const appHandlesEscape =
       document.querySelector(
-        '[role="dialog"], [role="alertdialog"], [role="listbox"], tbody button[aria-pressed="true"], button[aria-label="Back to skills"], button[aria-label="Back to skill details"]'
+        '[role="dialog"], [role="alertdialog"], [role="listbox"], [role="menu"], tbody button[aria-pressed="true"], button[aria-label="Back to skills"], button[aria-label="Back to skill details"]'
       ) !== null
     queueMicrotask(() => {
       if (event.defaultPrevented || appHandlesEscape) return
@@ -101,6 +126,7 @@ export function usePreviewNavigation(
       void window.api.setLastSection(command.section)
     }
     window.addEventListener('message', receive)
+    document.addEventListener('keydown', openKeyboardContextMenu)
     const stopForwardingEscape = forwardUnhandledEscape()
     const parameters = new URLSearchParams(window.location.search)
     const initial = parsePreviewCommand({
@@ -118,6 +144,7 @@ export function usePreviewNavigation(
     })
     return () => {
       window.removeEventListener('message', receive)
+      document.removeEventListener('keydown', openKeyboardContextMenu)
       stopForwardingEscape()
     }
   }, [setSection, setPanel])
